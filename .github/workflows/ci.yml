@@ -44,6 +44,8 @@ jobs:
           python-version: "3.12"
       - name: Install validator dependencies
         run: python3 -m pip install --quiet pyyaml
+      - name: Verify every CI-required file is committed
+        run: python3 tools/validators/check_build_scripts.py
       - name: Validate workflow YAML
         run: python3 tools/validators/check_workflows.py
       - name: Validate every JSON file parses
