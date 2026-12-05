@@ -84,6 +84,18 @@
 - دورة = خطأ. اعتماد على حدث لاحق = تحذير.
 - الأحداث المتزامنة (نفس `time_ms` بلا تبعية) تُطلق كلها = **التوازي المقصود**.
 
+### قاعدة `target` حسب نوع الحدث
+
+| نوع الحدث | `target` يعني | الهدف السردي يوضع في |
+|-----------|----------------|------------------------|
+| `camera_shot` | **معرّف أصل الكاميرا** (`camera.shot.…`) | `params.target` = معرّف العنصر |
+| `move_to` / `rotate_to` / `play_animation` / `shoot` / `set_state` | **معرّف العنصر** | `params.*` |
+| `shoot` (التصويب) | — | `params.target_instance` |
+| `spawn_effect` / `play_sound` / `transition` / `wait` | لا شيء | `params.*` |
+
+خطأ شائع: وضع معرّف العنصر في `target` لحدث `camera_shot`. المدقق يرفضه برمز
+`EVENT_TARGET_IS_INSTANCE` (وليس برسالتين غامضتين).
+
 ### المسارات (`track`)
 للتجميع في واجهة الخط الزمني فقط: `camera`, `motion`, `action`, `audio`, `effects`, `ui`.
 قيمة أخرى مسموحة لكن تُنتج تحذيرًا.

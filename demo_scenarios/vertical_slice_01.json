@@ -185,7 +185,7 @@
       "type": "camera_shot",
       "time_ms": 5850,
       "track": "camera",
-      "target": "hero_tank",
+      "target": "camera.shot.impact_shake",
       "params": { "shot": "camera.shot.impact_shake", "target": "hero_tank" }
     },
     {

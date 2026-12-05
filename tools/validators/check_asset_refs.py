@@ -121,6 +121,20 @@ def check_scene(path: Path, assets: dict[str, dict]) -> None:
             if key in REF_PARAMS and isinstance(value, str) and value:
                 if value not in assets and key != "shot":
                     err(f"{rel}: event '{ev.get('id')}' param {key}='{value}' is not a registered asset")
+        # camera_shot: `target` must be a camera_shot asset; the subject lives in params.target
+        if ev.get("type") == "camera_shot":
+            tgt = ev.get("target", "")
+            if tgt in instance_asset:
+                err(f"{rel}: event '{ev.get('id')}' camera_shot targets instance '{tgt}' "
+                    f"but expects a camera_shot asset id (put the subject in params.target)")
+            elif tgt and assets.get(tgt, {}).get("type") not in (None, "camera_shot"):
+                err(f"{rel}: event '{ev.get('id')}' camera_shot targets a "
+                    f"'{assets[tgt]['type']}' asset, not a camera_shot")
+            subject = params.get("target", "")
+            if subject and subject not in instance_asset:
+                err(f"{rel}: event '{ev.get('id')}' camera_shot subject '{subject}' "
+                    f"is not an instance in this scene")
+
         if ev.get("type") == "shoot":
             target = ev.get("target", "")
             aid = instance_asset.get(target)

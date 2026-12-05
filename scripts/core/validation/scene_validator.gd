@@ -193,7 +193,14 @@ func _check_event_target(ev: SceneEvent, path: String) -> void:
 				"Event '%s' targets unknown instance '%s'." % [ev.id, ev.target]
 			)
 	elif kind == "asset":
-		if ev.target != "" and (_registry == null or not _registry.has(ev.target)):
+		if ev.target != "" and _instance_ids.has(ev.target):
+			# A very common authoring mistake: putting the subject instance in `target`.
+			_report.error(
+				"EVENT_TARGET_IS_INSTANCE", path + ".target",
+				("Event '%s' targets instance '%s', but a %s event expects a registered asset id. "
+				+ "Use params.target for the subject instance.") % [ev.id, ev.target, ev.type]
+			)
+		elif ev.target != "" and (_registry == null or not _registry.has(ev.target)):
 			_report.error(
 				"EVENT_TARGET_UNKNOWN", path + ".target",
 				"Event '%s' targets unknown asset '%s'." % [ev.id, ev.target]
@@ -245,10 +252,23 @@ func _check_event_target(ev: SceneEvent, path: String) -> void:
 		"play_sound":
 			_check_asset_ref(String(ev.params.get("sound", "")), "sound", path + ".params.sound", ["music"])
 		"camera_shot":
-			if ev.target != "" and _registry != null and not _registry.has(ev.target):
-				_report.error("CAMERA_ASSET_UNKNOWN", path + ".target", "Unknown camera asset '%s'." % ev.target)
-			if ev.params.has("position") and ev.params.has("look_at"):
-				pass
+			# `target` (asset) is validated by _check_event_target; here we validate
+			# the subject instance named in params.target.
+			if ev.params.has("target"):
+				var subject := String(ev.params["target"])
+				if subject != "" and not _instance_ids.has(subject):
+					_report.error(
+						"EVENT_TARGET_UNKNOWN", path + ".params.target",
+						"Camera shot '%s' points at unknown instance '%s'." % [ev.id, subject]
+					)
+			if ev.target != "" and _registry != null and _registry.has(ev.target):
+				var cam_asset := _registry.get_asset(ev.target)
+				if cam_asset != null and cam_asset.type != "camera_shot":
+					_report.error(
+						"ASSET_TYPE_MISMATCH", path + ".target",
+						"Camera shot '%s' targets '%s' which is a '%s', not a camera_shot."
+						% [ev.id, ev.target, cam_asset.type]
+					)
 		"create_instance":
 			var asset_id := String(ev.params.get("asset", ""))
 			if _registry != null and not _registry.has(asset_id):
