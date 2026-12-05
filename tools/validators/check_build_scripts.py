@@ -62,8 +62,7 @@ def main() -> int:
         print(f"  EMPTY: {p}", file=sys.stderr)
 
     if missing or empty:
-        print("
-RESULT: FAIL", file=sys.stderr)
+        print("RESULT: FAIL", file=sys.stderr)
         print("If a file exists locally but is missing here, check .gitignore.", file=sys.stderr)
         return 1
     print("RESULT: PASS")
