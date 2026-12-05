@@ -1,0 +1,188 @@
+name: CI
+
+# RakanWS verification + build pipeline.
+#
+# Why GitHub Actions is the source of truth: the project owner works from an
+# Android phone and has no PC. This workflow IS the build machine. See
+# docs/ANDROID_BUILD.md §Cloud build.
+#
+# Stages:
+#   1. static      — JSON/schema/asset-reference lint (fast, fails early)
+#   2. godot-tests — import project headless, run the GDScript test suite
+#   3. android-apk — export a real, installable debug APK (Gradle build)
+#   4. release     — on a v* tag: signed artifact (optional secrets)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_CHANNEL: stable
+  # Godot 4.7.2 Android Gradle requirements (platform/android/java/app/config.gradle)
+  ANDROID_COMPILE_SDK: "36"
+  ANDROID_BUILD_TOOLS: "36.1.0"
+
+jobs:
+  static:
+    name: Static checks (JSON / assets / docs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate every JSON file parses
+        run: python3 tools/validators/validate_json.py
+      - name: Verify scene -> asset references
+        run: python3 tools/validators/check_asset_refs.py
+      - name: Verify schema/event-table agreement
+        run: python3 tools/validators/check_contracts.py
+      - name: Verify docs index covers the repo
+        run: python3 tools/validators/check_docs_index.py
+
+  godot-tests:
+    name: Godot import + test suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot ${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}
+        run: bash tools/build/install_godot.sh
+      - name: Import project (builds .godot cache, imports fonts/audio)
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee /tmp/import.log
+      - name: Fail on script/parse errors during import
+        run: |
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR: Failed to load script" /tmp/import.log; then
+            echo "::error::Import reported script errors (see log above)"
+            exit 1
+          fi
+      - name: Scene pre-flight (JSON -> Document -> Validator)
+        run: |
+          set -o pipefail
+          godot --headless --path . --script tools/build/validate_scenes.gd 2>&1 | tee /tmp/preflight.log
+      - name: Assert pre-flight passed
+        run: grep -q "RESULT: PASS" /tmp/preflight.log
+      - name: Run test suite
+        run: |
+          set -o pipefail
+          godot --headless --path . --script tests/run_tests.gd 2>&1 | tee /tmp/tests.log
+      - name: Assert the suite actually passed
+        run: |
+          grep -q "RESULT: PASS" /tmp/tests.log
+          grep -E "Suites: [0-9]+" /tmp/tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-logs
+          path: |
+            /tmp/import.log
+            /tmp/preflight.log
+            /tmp/tests.log
+
+  android-apk:
+    name: Export debug APK
+    runs-on: ubuntu-latest
+    needs: [static, godot-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}
+        run: bash tools/build/install_godot.sh
+
+      - name: Install Android export templates
+        run: bash tools/build/install_templates.sh
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-${ANDROID_COMPILE_SDK}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "cmake;3.22.1" "ndk;29.0.14206865" > /dev/null
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Create ephemeral debug keystore
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/keys/debug.keystore"
+          bash tools/build/make_debug_keystore.sh "$KEYSTORE"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASS=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Install Android build template
+        run: godot --headless --path . --install-android-build-template
+
+
+      - name: Export debug APK
+        run: |
+          set -o pipefail
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-debug.apk 2>&1 | tee /tmp/export.log
+          test -f build/android/RakanWS-debug.apk || { echo "::error::APK was not produced"; exit 1; }
+          ls -lh build/android/
+
+      - name: Verify APK is a real Android package
+        run: |
+          set -euo pipefail
+          APK=build/android/RakanWS-debug.apk
+          "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt2" dump badging "$APK" | head -5
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libgodot_android.so" \
+            || { echo "::error::APK does not contain the Godot native library (WebView-style shell detected)"; exit 1; }
+          unzip -l "$APK" | grep -q "assets/_cl_"
+          echo "APK contains Godot runtime + exported project pack."
+
+      - name: Tamper-evident build record
+        run: |
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "ref: $GITHUB_REF"
+            echo "godot: ${GODOT_VERSION}-${GODOT_CHANNEL}"
+            echo "app_version: $(grep -o 'config/version=\"[^\"]*\"' project.godot)"
+            echo "apk_sha256: $(sha256sum build/android/RakanWS-debug.apk | cut -d' ' -f1)"
+            echo "apk_bytes: $(stat -c%s build/android/RakanWS-debug.apk)"
+            echo "built_at_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } | tee build/android/BUILD_INFO.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RakanWS-debug-apk
+          path: |
+            build/android/RakanWS-debug.apk
+            build/android/BUILD_INFO.txt
+          retention-days: 90
+
+      - name: Publish build summary
+        if: always()
+        run: |
+          {
+            echo "### RakanWS debug APK";
+            echo "";
+            [ -f build/android/BUILD_INFO.txt ] && cat build/android/BUILD_INFO.txt | sed 's/^/- /';
+            echo "";
+            echo "Download: **Actions → this run → Artifacts → RakanWS-debug-apk**";
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rakanws.dev/schemas/assets/pack-1.0.0.json",
+  "title": "RakanWS Asset Pack Manifest",
+  "description": "Structure of content/asset_packs/<pack_id>/pack.json. Adding an asset = adding an entry here; the engine discovers it automatically.",
+  "type": "object",
+  "required": ["manifest_version", "pack_id", "assets"],
+  "additionalProperties": true,
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "display_name": { "type": "string" },
+    "description": { "type": "string" },
+    "license": { "type": "string" },
+    "source": { "type": "string" },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/asset" }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_\\-]+)+$",
+          "description": "Stable, namespaced id, e.g. vehicle.tank.medium_01"
+        },
+        "type": {
+          "enum": [
+            "character", "vehicle", "prop", "environment", "map",
+            "animation", "effect", "sound", "music", "camera_shot", "transition"
+          ]
+        },
+        "display_name": { "type": "string" },
+        "description": { "type": "string" },
+        "version": { "type": "string" },
+        "engine_min_version": { "type": "string" },
+        "representation": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": ["box", "capsule", "cylinder", "sphere", "plane", "mesh"]
+            },
+            "size": { "$ref": "#/$defs/vec3" },
+            "radius": { "type": "number" },
+            "height": { "type": "number" },
+            "color": { "type": "string" },
+            "metallic": { "type": "boolean" },
+            "roughness": { "type": "number" },
+            "path": { "type": "string" }
+          },
+          "additionalProperties": true
+        },
+        "attachment_points": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/vec3" },
+              { "type": "object" }
+            ]
+          }
+        },
+        "capabilities": { "type": "object" },
+        "animations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["recoil", "bob", "spin", "move", "shake", "orbit"] }
+            },
+            "additionalProperties": true
+          }
+        },
+        "properties": { "type": "object" },
+        "dependencies": { "type": "array", "items": { "type": "string" } },
+        "preview": { "type": "string" },
+        "media": {
+          "type": "string",
+          "description": "res:// path to audio/texture media. Required for sound/music assets that must be audible."
+        },
+        "license": { "type": "string" },
+        "source": { "type": "string" }
+      }
+    }
+  }
+}

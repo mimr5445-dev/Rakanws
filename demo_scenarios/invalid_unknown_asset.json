@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "demo_invalid_unknown_asset",
+  "title": "NEGATIVE TEST — must be rejected by the validator",
+  "description": "Referenced by tests/unit/test_demo_scenarios.gd. Loads fine as JSON but must fail validation because the asset id does not exist in any asset pack.",
+  "duration_ms": 4000,
+  "engine_min_version": "0.1.0",
+  "assets": {
+    "vehicle.tank.medium_01": { "version": "1.0.0", "required": true }
+  },
+  "instances": [
+    {
+      "id": "hero_tank",
+      "asset": "vehicle.tank.medium_01",
+      "position": [0, 0.5, 0],
+      "rotation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    },
+    {
+      "id": "ghost_unit",
+      "asset": "vehicle.tank.does_not_exist_99",
+      "position": [4, 0.5, 4],
+      "rotation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    }
+  ],
+  "events": [
+    {
+      "id": "e_move",
+      "type": "move_to",
+      "time_ms": 500,
+      "track": "motion",
+      "target": "ghost_unit",
+      "params": { "position": [0, 0.5, 2], "duration_ms": 1000 }
+    }
+  ],
+  "settings": {
+    "camera": { "mode": "orbit", "target": "hero_tank", "fov": 55.0 }
+  }
+}

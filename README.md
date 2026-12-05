@@ -1,1 +1,127 @@
-# Rakanws
+# RakanWS — استوديو سينمائي تفاعلي لـ Android
+
+> **الحالة: دفعة تأسيسية (v0.1.0).** نواة المحرك والاستوديو الأولي والمشهد التجريبي وخط البناء مكتوبة.
+> لم يُثبت بعد التثبيت على جهاز حقيقي ولا تصدير الفيديو. اقرأ «الحالة الحقيقية» أدناه قبل أي توقّع.
+
+---
+
+## ما هو؟
+
+استوديو لإنتاج مشاهد سينمائية 2D/3D على الهاتف: تُؤلف المشهد ببيانات (JSON) أو بتحرير يدوي،
+ثم تشغّله وتحرّره وتصدّره. مبني على محرك رسوميات حقيقي (Godot 4.7.2 + GDScript، Mobile renderer)
+لا على واجهة ويب مغلّفة.
+
+**ثلاث منظومات:**
+1. **محرك الاستوديو** — عرض، خط زمني، كاميرا، صوت، مؤثرات، تشغيل سيناريو.
+2. **مكتبات الأصول** — أصول بمعرّفات ثابتة، تُضاف بلا تغيير المحرك.
+3. **منظومة الوكلاء** — دستور، عقود، فهارس، مهارات، بروتوكول تسليم (لأن صاحب المشروع يعمل من هاتف).
+
+**ليس:** تطبيق توليد فيديو، ولا لعبة استراتيجية، ولا محرر مونتاج.
+
+---
+
+## ابدأ من هنا
+
+| إذا كنت | اقرأ |
+|---------|------|
+| وكيل تطوير جديد | **`AGENTS.md`** ← إلزامي، ثم `docs/PROJECT_CONSTITUTION.md` |
+| تريد تشغيل التطبيق على هاتفك | [`docs/ANDROID_BUILD.md`](docs/ANDROID_BUILD.md) §2 |
+| تريد فهم الصيغة | [`docs/SCENE_FORMAT.md`](docs/SCENE_FORMAT.md) |
+| تريد فهم المعمارية | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`docs/SYSTEM_MAP.md`](docs/SYSTEM_MAP.md) |
+| تريد حالة المشروع | [`docs/operations/WORK_LOG.md`](docs/operations/WORK_LOG.md) |
+| تريد خريطة كل ملف | [`docs/indexes/MASTER_INDEX.md`](docs/indexes/MASTER_INDEX.md) |
+
+---
+
+## الحصول على APK (بدون حاسب)
+
+1. افتح تبويب **Actions** في هذا المستودع.
+2. اختر تشغيل **CI** الأخير على `main` (أو شغّله من **Run workflow**).
+3. نزّل الملف من **Artifacts → `RakanWS-debug-apk`**.
+4. فكّ الضغط على الهاتف، اضغط `RakanWS-debug.apk`، واسمح بالتثبيت من هذا المصدر.
+5. `BUILD_INFO.txt` مع الملف يخبرك: الالتزام، إصدار المحرك، بصمة SHA-256، الحجم، وقت البناء.
+
+> التطبيق: `studio.rakan.ws` · Android 7.0+ (minSdk 24) · arm64-v8a · حجم متوقع ~60–90 MB (محرك + قوالب).
+
+---
+
+## التشغيل محليًا (لمن يملك بيئة سطح مكتب)
+
+```bash
+bash tools/build/install_godot.sh                 # Godot 4.7.2 → /usr/local/bin/godot
+godot --headless --path . --import                # استيراد + كاش .godot
+godot --headless --path . --script tests/run_tests.gd   # 87 اختبارًا
+```
+
+الفحوص الثابتة (بلا Godot، ثوانٍ):
+```bash
+python3 tools/validators/validate_json.py
+python3 tools/validators/check_asset_refs.py
+python3 tools/validators/check_contracts.py
+python3 tools/validators/check_docs_index.py
+```
+
+---
+
+## بنية المشروع (مختصرة)
+
+```
+AGENTS.md              بروتوكول الوكلاء (ابدأ هنا)
+project.godot          إعدادات Godot 4.7.2 · Mobile renderer
+export_presets.cfg     تصدير Android (debug/release)
+scripts/core/          المحرك: registry · document · schema · validator · timeline · runtime · directors
+scripts/studio/        الاستوديو اللمسي
+scripts/app/           الغلاف · الحفظ · التشخيص
+content/asset_packs/   3 حزم · 17 أصلًا (بيانات)
+demo_scenarios/        vertical_slice_01.json (20 حدثًا)
+schemas/               عقود JSON (مشهد + حزمة)
+tests/                 87 حالة في 6 ملفات
+docs/                  الدستور · المعمارية · الأنظمة · السجلات · الفهارس · الاستراتيجيات
+agent_guides/          مهارات الإنتاج والتطوير
+.github/workflows/     CI: static → godot-tests → APK
+```
+
+---
+
+## كيف تعمل المعمارية (ملخص)
+
+```
+JSON → SceneDocument → SceneValidator → SceneRuntime → {Timeline, الكاميرا, الصوت, المؤثرات}
+                (رفض صادق عند الخطأ)      (الزمن الوحيد)
+```
+
+- **بيانات لا كود:** 11 نوع أمر في جدول مغلق (`EventSchema`).
+- **زمن واحد:** الحركة تُحسب من `playhead_ms` ⇒ إيقاف/استئناف/انتقال حتمية.
+- **أصول بمعرّف:** `vehicle.tank.medium_01` — لا مسارات ملفات في المشاهد.
+- **عقد واحد في 3 أماكن** (كود/مخطط/وثيقة) يفرضه `check_contracts.py`.
+
+---
+
+## الحالة الحقيقية (بلا مبالغة)
+
+| البند | الحالة | الدليل |
+|-------|--------|--------|
+| نواة المحرك (7 مكونات) | ✅ مكتوبة + مُختبرة آليًا | `tests/`, 87 حالة |
+| صيغة السيناريو + مدقق | ✅ | `SCENE_FORMAT.md`, `scene.schema.json` |
+| المشهد التجريبي (20 حدثًا) | ✅ بيانات صالحة | `demo_scenarios/vertical_slice_01.json` |
+| الاستوديو اللمسي | ✅ مكتوب | `scripts/studio/studio_screen.gd` |
+| مدققات ثابتة | ✅ 4 تعمل | `tools/validators/` |
+| **تشغيل مجموعة Godot** | ⏳ لم يُنفّذ | يحتاج CI (شبكة بيئة الوكيل تحجب تنزيل المحرك) |
+| **بناء APK** | ⏳ لم يُنفّذ | يحتاج CI |
+| **التثبيت واللمس والأداء على جهاز** | ❌ غير مثبت | يحتاج تجربة صاحب المشروع |
+| **تصدير MP4** | ❌ غير منفّذ | خطة في `docs/VIDEO_EXPORT.md` |
+| الأصول | ⚠️ أشكال أولية + أصوات مولّدة | `ASSET_INDEX.md` |
+
+التفاصيل والبنود المفتوحة: [`docs/operations/WORK_LOG.md`](docs/operations/WORK_LOG.md) و[`ERROR_LOG.md`](docs/operations/ERROR_LOG.md).
+
+---
+
+## المساهمة
+
+اقرأ `docs/CONTRIBUTION_RULES.md`. باختصار: فرع لكل مهمة، اختبار لكل تغيير في النواة،
+توثيق لكل تغيير مؤثر، ولا دمج بلا CI أخضر.
+
+## الترخيص
+
+الكود: خاص بـ RakanWS (لم يُحدد ترخيص مفتوح بعد).
+Godot: MIT · Cairo: OFL-1.1. انظر `docs/indexes/DEPENDENCY_INDEX.md` §5.

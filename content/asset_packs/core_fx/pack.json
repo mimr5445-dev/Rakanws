@@ -1,0 +1,154 @@
+{
+  "manifest_version": "1.0.0",
+  "pack_id": "core_fx",
+  "display_name": "RakanWS Core Effects & Audio",
+  "description": "Effect presets, sound and camera-shot definitions available to scenes.",
+  "license": "Proprietary — RakanWS",
+  "source": "RakanWS in-house (procedural primitives + generated WAV)",
+  "assets": [
+    {
+      "id": "effect.muzzle.flash_01",
+      "type": "effect",
+      "display_name": "Muzzle Flash",
+      "description": "Short bright flash at a muzzle attachment point.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "properties": {
+        "preset": "muzzle",
+        "duration_ms": 180,
+        "color": "#ffd27f",
+        "light_energy": 3.0
+      }
+    },
+    {
+      "id": "effect.impact.armor_hit_01",
+      "type": "effect",
+      "display_name": "Armor Impact",
+      "description": "Sparks and a flash where a shell hits armour.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "properties": {
+        "preset": "explosion",
+        "duration_ms": 700,
+        "color": "#ff9a3c"
+      }
+    },
+    {
+      "id": "effect.dust.smoke_01",
+      "type": "effect",
+      "display_name": "Dust Cloud",
+      "description": "Ground dust plume for vehicle movement.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "properties": {
+        "preset": "smoke",
+        "duration_ms": 1400,
+        "color": "#8d8577"
+      }
+    },
+    {
+      "id": "sound.cannon.fire_01",
+      "type": "sound",
+      "display_name": "Cannon Fire",
+      "description": "Generated placeholder cannon report (synthesised WAV, not final audio).",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "media": "res://content/asset_packs/core_fx/audio/cannon_fire.wav",
+      "properties": { "duration_ms": 700, "category": "sfx", "loudness_lufs": -14 }
+    },
+    {
+      "id": "sound.impact.metal_hit_01",
+      "type": "sound",
+      "display_name": "Metal Impact",
+      "description": "Generated placeholder metallic impact.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "media": "res://content/asset_packs/core_fx/audio/metal_hit.wav",
+      "properties": { "duration_ms": 400, "category": "sfx" }
+    },
+    {
+      "id": "sound.engine.tank_idle_01",
+      "type": "sound",
+      "display_name": "Tank Idle Rumble",
+      "description": "Generated low engine loop placeholder.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "media": "res://content/asset_packs/core_fx/audio/tank_idle.wav",
+      "properties": { "duration_ms": 2000, "category": "sfx", "loop": true }
+    },
+    {
+      "id": "music.scene.tense_drive_01",
+      "type": "music",
+      "display_name": "Tense Drive",
+      "description": "Placeholder rhythmic bed for the vertical slice.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "media": "res://content/asset_packs/core_fx/audio/tense_drive.wav",
+      "properties": { "duration_ms": 6000, "category": "music", "bpm": 96 }
+    },
+    {
+      "id": "camera.shot.establish_orbit",
+      "type": "camera_shot",
+      "display_name": "Establishing Orbit",
+      "description": "Slow orbit that settles behind the subject.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "animations": {
+        "run": {
+          "mode": "orbit",
+          "type": "move",
+          "duration_ms": 2600,
+          "offset": [-4.0, 4.5, 9.0],
+          "fov": 52.0,
+          "easing": "smooth"
+        }
+      },
+      "properties": { "shot_type": "establishing" }
+    },
+    {
+      "id": "camera.shot.chase_low",
+      "type": "camera_shot",
+      "display_name": "Low Chase",
+      "description": "Low trailing shot that follows the subject.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "animations": {
+        "run": {
+          "mode": "follow",
+          "type": "move",
+          "duration_ms": 1200,
+          "offset": [0.0, 1.6, 7.0],
+          "fov": 62.0,
+          "easing": "out"
+        }
+      },
+      "properties": { "shot_type": "chase" }
+    },
+    {
+      "id": "camera.shot.impact_shake",
+      "type": "camera_shot",
+      "display_name": "Impact Shake",
+      "description": "Short shake on a hit.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "animations": {
+        "run": {
+          "mode": "follow",
+          "type": "shake",
+          "duration_ms": 320,
+          "amount": 0.09,
+          "decay_ms": 300
+        }
+      },
+      "properties": { "shot_type": "impact" }
+    },
+    {
+      "id": "transition.fade.black",
+      "type": "transition",
+      "display_name": "Fade to Black",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "properties": { "kind": "fade", "color": "#000000", "duration_ms": 600 }
+    }
+  ]
+}

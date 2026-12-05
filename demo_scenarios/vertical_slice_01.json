@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "demo_vertical_slice_01",
+  "title": "Vertical Slice 01 — Advance Under Fire",
+  "description": "First end-to-end proof: a tank drives, turns its turret, fires, the shell impacts a crate with effects, audio is timed to the event, and the camera cuts from an establishing orbit to a low chase.",
+  "duration_ms": 12000,
+  "engine_min_version": "0.1.0",
+  "assets": {
+    "vehicle.tank.medium_01": { "version": "1.0.0", "required": true },
+    "prop.crate.supply_01": { "version": "1.0.0", "required": true },
+    "character.soldier.rifleman_01": { "version": "1.0.0", "required": true },
+    "prop.projectile.shell_01": { "version": "1.0.0", "required": true },
+    "effect.muzzle.flash_01": { "version": "1.0.0", "required": true },
+    "effect.impact.armor_hit_01": { "version": "1.0.0", "required": true },
+    "effect.dust.smoke_01": { "version": "1.0.0", "required": false },
+    "sound.cannon.fire_01": { "version": "1.0.0", "required": true },
+    "sound.impact.metal_hit_01": { "version": "1.0.0", "required": true },
+    "sound.engine.tank_idle_01": { "version": "1.0.0", "required": false },
+    "music.scene.tense_drive_01": { "version": "1.0.0", "required": false },
+    "camera.shot.establish_orbit": { "version": "1.0.0", "required": true },
+    "camera.shot.chase_low": { "version": "1.0.0", "required": true },
+    "camera.shot.impact_shake": { "version": "1.0.0", "required": false }
+  },
+  "instances": [
+    {
+      "id": "arena",
+      "asset": "environment.stage.arena_01",
+      "name": "Training Arena",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "scale": [1, 1, 1],
+      "properties": {}
+    },
+    {
+      "id": "hero_tank",
+      "asset": "vehicle.tank.medium_01",
+      "name": "Hero Tank",
+      "position": [-2, 0.45, -6],
+      "rotation": [0, 0, 0],
+      "scale": [1, 1, 1],
+      "properties": { "role": "hero" }
+    },
+    {
+      "id": "target_crate",
+      "asset": "prop.crate.supply_01",
+      "name": "Target Crate",
+      "position": [3.5, 0.6, 14],
+      "rotation": [0, 20, 0],
+      "scale": [1, 1, 1],
+      "properties": {}
+    },
+    {
+      "id": "spotter",
+      "asset": "character.soldier.rifleman_01",
+      "name": "Spotter",
+      "position": [-6, 0.89, 2],
+      "rotation": [0, 25, 0],
+      "scale": [1, 1, 1],
+      "properties": {}
+    }
+  ],
+  "events": [
+    {
+      "id": "e_cam_establish",
+      "type": "camera_shot",
+      "time_ms": 0,
+      "track": "camera",
+      "target": "camera.shot.establish_orbit",
+      "params": { "shot": "camera.shot.establish_orbit", "target": "hero_tank", "duration_ms": 2600 }
+    },
+    {
+      "id": "e_music_bed",
+      "type": "play_sound",
+      "time_ms": 120,
+      "track": "audio",
+      "params": { "sound": "music.scene.tense_drive_01", "volume_db": -12.0 }
+    },
+    {
+      "id": "e_engine_start",
+      "type": "play_sound",
+      "time_ms": 300,
+      "track": "audio",
+      "params": { "sound": "sound.engine.tank_idle_01", "volume_db": -16.0 }
+    },
+    {
+      "id": "e_engine_on",
+      "type": "set_state",
+      "time_ms": 300,
+      "track": "action",
+      "target": "hero_tank",
+      "params": { "state": "engine_on", "value": "true" }
+    },
+    {
+      "id": "e_spotter_breathe",
+      "type": "play_animation",
+      "time_ms": 400,
+      "track": "motion",
+      "target": "spotter",
+      "params": { "animation": "idle_breathe", "loop": true }
+    },
+    {
+      "id": "e_cam_chase",
+      "type": "camera_shot",
+      "time_ms": 1400,
+      "track": "camera",
+      "target": "camera.shot.chase_low",
+      "depends_on": ["e_cam_establish"],
+      "params": { "shot": "camera.shot.chase_low", "target": "hero_tank", "duration_ms": 1400 }
+    },
+    {
+      "id": "e_drive_forward",
+      "type": "move_to",
+      "time_ms": 1600,
+      "track": "motion",
+      "target": "hero_tank",
+      "depends_on": ["e_engine_on"],
+      "params": {
+        "position": [-2, 0.45, 8],
+        "duration_ms": 2800,
+        "easing": "smooth",
+        "face_direction": true
+      }
+    },
+    {
+      "id": "e_dust_kickup",
+      "type": "spawn_effect",
+      "time_ms": 1700,
+      "track": "effects",
+      "params": {
+        "effect": "effect.dust.smoke_01",
+        "position": [-2, 0.1, -5],
+        "duration_ms": 1200,
+        "scale": 0.9
+      }
+    },
+    {
+      "id": "e_drive_turn",
+      "type": "move_to",
+      "time_ms": 4400,
+      "track": "motion",
+      "target": "hero_tank",
+      "depends_on": ["e_drive_forward"],
+      "params": {
+        "position": [0, 0.45, 9],
+        "duration_ms": 1200,
+        "easing": "out",
+        "face_direction": true
+      }
+    },
+    {
+      "id": "e_turret_align",
+      "type": "rotate_to",
+      "time_ms": 4600,
+      "track": "motion",
+      "target": "hero_tank",
+      "params": { "rotation_deg": [0, -22, 0], "duration_ms": 900, "easing": "out" }
+    },
+    {
+      "id": "e_fire_main_gun",
+      "type": "shoot",
+      "time_ms": 5600,
+      "track": "action",
+      "target": "hero_tank",
+      "depends_on": ["e_turret_align", "e_drive_turn"],
+      "params": {
+        "attachment": "muzzle",
+        "speed_mps": 55.0,
+        "projectile_asset": "prop.projectile.shell_01",
+        "target_instance": "target_crate",
+        "effect": "effect.muzzle.flash_01",
+        "sound": "sound.cannon.fire_01",
+        "impact_effect": "effect.impact.armor_hit_01"
+      }
+    },
+    {
+      "id": "e_recoil",
+      "type": "play_animation",
+      "time_ms": 5600,
+      "track": "motion",
+      "target": "hero_tank",
+      "params": { "animation": "recoil" }
+    },
+    {
+      "id": "e_cam_shake",
+      "type": "camera_shot",
+      "time_ms": 5850,
+      "track": "camera",
+      "target": "hero_tank",
+      "params": { "shot": "camera.shot.impact_shake", "target": "hero_tank" }
+    },
+    {
+      "id": "e_shell_impact",
+      "type": "spawn_effect",
+      "time_ms": 6300,
+      "track": "effects",
+      "depends_on": ["e_fire_main_gun"],
+      "params": {
+        "effect": "effect.impact.armor_hit_01",
+        "position": [3.5, 0.8, 14],
+        "duration_ms": 800,
+        "scale": 1.2
+      }
+    },
+    {
+      "id": "e_impact_sound",
+      "type": "play_sound",
+      "time_ms": 6300,
+      "track": "audio",
+      "params": { "sound": "sound.impact.metal_hit_01", "volume_db": -6.0, "position": [3.5, 0.8, 14] }
+    },
+    {
+      "id": "e_crate_shift",
+      "type": "move_to",
+      "time_ms": 6300,
+      "track": "motion",
+      "target": "target_crate",
+      "params": { "position": [4.1, 0.6, 14.6], "duration_ms": 400, "easing": "out" }
+    },
+    {
+      "id": "e_reset_turret",
+      "type": "rotate_to",
+      "time_ms": 7400,
+      "track": "motion",
+      "target": "hero_tank",
+      "params": { "rotation_deg": [0, 0, 0], "duration_ms": 1200, "easing": "smooth" }
+    },
+    {
+      "id": "e_cam_settle",
+      "type": "camera_shot",
+      "time_ms": 8200,
+      "track": "camera",
+      "target": "camera.shot.establish_orbit",
+      "params": { "shot": "camera.shot.establish_orbit", "target": "hero_tank", "duration_ms": 3200 }
+    },
+    {
+      "id": "e_engine_off",
+      "type": "set_state",
+      "time_ms": 10600,
+      "track": "action",
+      "target": "hero_tank",
+      "params": { "state": "engine_on", "value": "false" }
+    },
+    {
+      "id": "e_fade_out",
+      "type": "transition",
+      "time_ms": 11400,
+      "track": "ui",
+      "params": { "transition": "transition.fade.black", "duration_ms": 600 }
+    }
+  ],
+  "settings": {
+    "looping": false,
+    "camera": { "mode": "orbit", "target": "hero_tank", "fov": 55.0 },
+    "lighting": { "sun_rotation_deg": [-42.0, -35.0, 0.0] },
+    "environment": { "ambient": 0.5, "ground": false, "fog": true }
+  }
+}

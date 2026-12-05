@@ -1,0 +1,82 @@
+{
+  "manifest_version": "1.0.0",
+  "pack_id": "core_world",
+  "display_name": "RakanWS Core World",
+  "description": "Environments, characters and props used by the vertical slice.",
+  "license": "Proprietary — RakanWS",
+  "source": "RakanWS in-house (procedural primitives)",
+  "assets": [
+    {
+      "id": "environment.stage.arena_01",
+      "type": "environment",
+      "display_name": "Training Arena",
+      "description": "Flat, empty training ground with a boundary wall. Placeholder environment.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "representation": {
+        "kind": "plane",
+        "size": [60, 60],
+        "color": "#2f3a34",
+        "roughness": 0.95
+      },
+      "properties": { "ground": true, "fog_density": 0.006 },
+      "dependencies": []
+    },
+    {
+      "id": "character.soldier.rifleman_01",
+      "type": "character",
+      "display_name": "Rifleman 01",
+      "description": "Standing humanoid placeholder.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "representation": {
+        "kind": "capsule",
+        "radius": 0.38,
+        "height": 1.78,
+        "color": "#7a6f4f"
+      },
+      "attachment_points": {
+        "right_hand": [0.32, 1.15, 0.1],
+        "head": [0.0, 1.72, 0.0]
+      },
+      "capabilities": { "movable": true, "rotatable": true, "can_shoot": true },
+      "animations": {
+        "idle_breathe": { "type": "bob", "duration_ms": 1600, "amount": 0.03 },
+        "sprint": { "type": "bob", "duration_ms": 320, "amount": 0.08 }
+      },
+      "properties": { "height_m": 1.78, "max_speed_mps": 6.5 },
+      "dependencies": []
+    },
+    {
+      "id": "prop.crate.supply_01",
+      "type": "prop",
+      "display_name": "Supply Crate",
+      "description": "Wooden supply crate. Placeholder geometry.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "representation": {
+        "kind": "box",
+        "size": [1.2, 1.2, 1.2],
+        "color": "#8a6a45",
+        "roughness": 0.9
+      },
+      "properties": { "mass_kg": 40, "cover_value": 0.4 },
+      "dependencies": []
+    },
+    {
+      "id": "prop.projectile.shell_01",
+      "type": "prop",
+      "display_name": "Tank Shell",
+      "description": "Emissive projectile body fired from a tank muzzle.",
+      "version": "1.0.0",
+      "engine_min_version": "0.1.0",
+      "representation": {
+        "kind": "sphere",
+        "radius": 0.14,
+        "color": "#ffb347"
+      },
+      "properties": { "mass_kg": 8, "emissive": true },
+      "dependencies": []
+    }
+  ]
+}
