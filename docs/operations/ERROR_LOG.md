@@ -24,6 +24,7 @@
 | ERR-010 | 2026-12-05 | منخفضة | FIXED | الشاشات كانت تنادي `_registry` الخاص بالمديرين من الخارج | كسر التغليف | إضافة `set_registry()` صريحة | مراجعة ثابتة |
 | ERR-011 | 2026-12-05 | منخفضة | FIXED | `Image.create` مُهجورة في Godot 4.3+ | تغيّر API | `Image.create_empty` | مراجعة ثابتة |
 | ERR-012 | 2026-12-05 | منخفضة | FIXED | تكرار `_on_scene_loaded` عند تحميل المشهد | إشارة + نداء مباشر | الاعتماد على الإشارة فقط | مراجعة ثابتة |
+| ERR-013 | 2026-12-05 | **عالية** | FIXED | أول تشغيل لـ CI فشل في 0 ثانية برسالة «workflow file issue» | خطوة `run: grep -q "RESULT: PASS" ...` بلا `|` — النقطتان داخل `RESULT: PASS` تُفسَّر كـ mapping في YAML | لفّ الأمر في `run: |` | أُضيف `tools/validators/check_workflows.py` وبات خطوة إلزامية قبل أي شيء آخر، ويُثبت الآن: `RESULT: PASS` |
 
 ---
 

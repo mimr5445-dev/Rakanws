@@ -10,7 +10,7 @@
 
 | الطبقة | المكان | السرعة | يثبت |
 |--------|--------|--------|------|
-| ثابت (Static) | `tools/validators/*.py` | ثوانٍ | JSON صالح، مراجع أصول، تطابق العقود، فهرس التوثيق |
+| ثابت (Static) | `tools/validators/*.py` | ثوانٍ | YAML الـ CI، JSON صالح، مراجع أصول، تطابق العقود، فهرس التوثيق |
 | وحدة (Unit) | `tests/unit/` | ثوانٍ | Timeline، Validator، AssetRegistry، ProjectStore |
 | تكامل (Integration) | `tests/integration/` | ثوانٍ | تشغيل مشهد حقيقي كامل عبر `SceneRuntime` |
 | سيناريو (Scenario) | `tests/scenarios/` | ثوانٍ | صحة المشاهد المرفقة، الحالات السلبية |

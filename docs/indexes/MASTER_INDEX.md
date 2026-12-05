@@ -152,6 +152,7 @@
 | `tools/validators/check_asset_refs.py` | فحص مراجع الأصول والارتباطات |
 | `tools/validators/check_contracts.py` | منع انحراف الصيغة بين الكود/المخطط/الوثيقة |
 | `tools/validators/check_docs_index.py` | التأكد أن كل وثيقة مفهرسة |
+| `tools/validators/check_workflows.py` | تحليل YAML لكل وملف CI: يمنع فشل «workflow file issue» في 0 ثانية |
 | `tools/build/install_godot.sh` | تثبيت Godot المثبّت |
 | `tools/build/install_templates.sh` | تثبيت قوالب التصدير |
 | `tools/build/make_debug_keystore.sh` | مفتاح تصحيح مؤقت |
