@@ -15,11 +15,22 @@ var _checked := 0
 var _failed := 0
 
 
+## GitHub Actions annotations: stderr/stdout alone is unreadable through the API
+## when the raw log host is unreachable, so failures are emitted as ::error::.
+func _ann_error(msg: String) -> void:
+	print("::error::%s" % msg.replace("\n", " | "))
+
+
+func _ann_notice(msg: String) -> void:
+	print("::notice::%s" % msg.replace("\n", " | "))
+
+
 ## Runs before the tree is processed. Data-only work (JSON + registry + validator),
 ## so it is safe and fast, and the exit code reflects the result.
 func _init() -> void:
 	print("\n── RakanWS scene pre-flight ──────────────────────────")
 
+	_ann_notice("stage: loading asset packs")
 	var registry := AssetRegistry.new()
 	var load_report := registry.load_packs()
 	print("Asset packs: %d assets from %d pack(s), %d error(s), %d warning(s)"
@@ -28,14 +39,16 @@ func _init() -> void:
 	if load_report.count_errors() > 0:
 		for issue in load_report.issues:
 			if issue["severity"] == "error":
-				print("  [pack error] %s — %s" % [issue["code"], issue["message"]])
+				_ann_error("pack: %s — %s (%s)" % [issue["code"], issue["message"], issue["path"]])
 		_failed += 1
+	_ann_notice("stage: packs done (%d assets)" % registry.asset_count())
 
 	var dir := DirAccess.open(SCENARIO_DIR)
 	if dir == null:
-		printerr("Cannot open %s" % SCENARIO_DIR)
+		_ann_error("cannot open %s" % SCENARIO_DIR)
 		quit(2)
 		return
+	_ann_notice("stage: scanning %s" % SCENARIO_DIR)
 
 	var files: Array[String] = []
 	for f in dir.get_files():
@@ -45,6 +58,7 @@ func _init() -> void:
 
 	for file_name in files:
 		var path := "%s/%s" % [SCENARIO_DIR, file_name]
+		_ann_notice("stage: checking %s" % file_name)
 		var must_fail := file_name.begins_with(MUST_FAIL_PREFIX)
 		_check_scene(path, registry, must_fail)
 
@@ -58,7 +72,7 @@ func _check_scene(path: String, registry: AssetRegistry, must_fail: bool) -> voi
 	_checked += 1
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		printerr("cannot read %s" % path)
+		_ann_error("cannot read %s" % path)
 		_failed += 1
 		return
 	var text := f.get_as_text()
@@ -67,9 +81,9 @@ func _check_scene(path: String, registry: AssetRegistry, must_fail: bool) -> voi
 
 	if parsed.has("error"):
 		if must_fail:
-			print("  ✓ %s rejected as expected (unparseable)" % path.get_file())
+			print("  ok %s rejected as expected (unparseable)" % path.get_file())
 		else:
-			printerr("  ✗ %s: %s" % [path.get_file(), String(parsed["error"])])
+			_ann_error("%s: %s" % [path.get_file(), String(parsed["error"])])
 			_failed += 1
 		return
 
@@ -78,21 +92,21 @@ func _check_scene(path: String, registry: AssetRegistry, must_fail: bool) -> voi
 
 	if must_fail:
 		if report.is_valid():
-			printerr("  ✗ %s was supposed to be rejected but validated cleanly" % path.get_file())
+			_ann_error("%s was supposed to be rejected but validated cleanly" % path.get_file())
 			_failed += 1
 		else:
-			print("  ✓ %s correctly rejected (%d error(s)): %s"
+			print("  ok %s correctly rejected (%d error(s)): %s"
 				% [path.get_file(), report.count_errors(), report.first_error_code()])
 		return
 
 	if report.is_valid():
-		print("  ✓ %s valid — %d instances, %d events, %d ms"
+		print("  ok %s valid — %d instances, %d events, %d ms"
 			% [path.get_file(), doc.instances.size(), doc.events.size(), doc.duration_ms])
 	else:
-		printerr("  ✗ %s invalid:" % path.get_file())
 		for issue in report.issues:
 			if issue["severity"] == "error":
-				printerr("      %s — %s (%s)" % [issue["code"], issue["message"], issue["path"]])
+				_ann_error("%s: %s — %s (%s)"
+					% [path.get_file(), issue["code"], issue["message"], issue["path"]])
 		_failed += 1
 
 
