@@ -10,17 +10,32 @@ var _handled: Array[String] = []
 
 func _make_runtime() -> void:
 	_registry = Fixtures.make_content_registry()
+	# Contract check: the shipped packs must always load in this suite.
+	assert_eq(_registry.load_report().count_errors(), 0, "content packs load without errors")
+
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/vertical_slice_01.json")
-	assert_false(loaded.has("error"), "demo scenario must load: %s" % str(loaded.get("error", "")))
 	if loaded.has("error"):
+		_ann("demo scenario failed to load: %s" % String(loaded["error"]))
+		assert_true(false, "demo scenario must load")
 		return
 	_doc = loaded["data"]
 	_runtime = SceneRuntime.new()
 	_handled.clear()
 	_runtime.event_handled.connect(func(id): _handled.append(id))
 	var report := _runtime.load_document(_doc, _registry)
+	if report == null:
+		_ann("load_document returned null (assets=%d)" % _registry.asset_count())
+		assert_not_null(report, "load_document must always return a report")
+		return
+	if not report.is_valid():
+		_ann("demo scene failed validation: %s" % report.summary().replace("\n", " | "))
 	assert_valid(report, "demo scenario must validate")
 	_runtime.auto_play = false
+
+
+## Prints a diagnostic line as a GitHub annotation (readable via the API) and to stdout.
+func _ann(text: String) -> void:
+	print("::error title=IntegrationDiag::%s" % text.replace("\n", " | "))
 
 
 func _dispose() -> void:

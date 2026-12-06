@@ -91,7 +91,7 @@ jobs:
           godot --headless --path . --script tests/run_tests.gd 2>&1 | tee /tmp/tests.log || true
           # The raw log host is unreachable from the bootstrap environment, so the
           # tail of the run is republished as an annotation (readable via the API).
-          tail -c 2500 /tmp/tests.log | tr '\n' '|' | tr -d '\r' > /tmp/tail.txt
+          tail -c 5000 /tmp/tests.log | tr '\n' '|' | tr -d '\r' > /tmp/tail.txt
           echo "::notice title=TestLogTail::$(cat /tmp/tail.txt)"
       - name: Assert the suite actually passed
         run: |
