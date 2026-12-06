@@ -181,8 +181,24 @@ jobs:
       - name: Import project
         run: godot --headless --path . --import
 
+      # The helper copies the template and then resolves the Gradle wrapper if
+      # the template flags request it. Bound it hard: an unbounded network wait
+      # here previously burned 13 minutes and produced no information.
       - name: Install Android build template
-        run: godot --headless --path . --install-android-build-template
+        timeout-minutes: 6
+        run: |
+          set -o pipefail
+          echo "::notice title=Template::starting --install-android-build-template"
+          timeout 240 godot --headless --path . --install-android-build-template --verbose 2>&1 | tee /tmp/template.log
+          status=$?
+          echo "::notice title=TemplateExit::exit=$status"
+          if [ $status -ne 0 ]; then
+            grep -E "ERROR|WARNING|download|Download|gradle|Gradle" /tmp/template.log | head -20 \
+              | tr '\n' '|' | tr -d '\r' | cut -c1-5000 > /tmp/tmpl.err
+            echo "::error title=TemplateLog::$(cat /tmp/tmpl.err)"
+            exit 1
+          fi
+          ls -la android/ 2>/dev/null | head -20
 
 
       - name: Export debug APK
