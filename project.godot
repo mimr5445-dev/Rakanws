@@ -1,0 +1,70 @@
+; RakanWS — Godot project file
+; Engine: Godot 4.7.2-stable (mobile renderer). See docs/adr/ADR-0001-engine-and-platform.md
+; Do not change rendering_method without an ADR + measured mobile performance data.
+
+config_version=5
+
+[application]
+
+config/name="RakanWS"
+config/description="RakanWS — Cinematic Scene Production Studio"
+config/version="0.1.0"
+run/main_scene="res://scenes/app/main_app.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.043137, 0.047059, 0.062745, 1)
+boot_splash/show_image=false
+config/quit_on_go_back=false
+
+[autoload]
+
+AppState="*res://scripts/app/app_state_autoload.gd"
+CrashLog="*res://scripts/app/crash_log.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+
+; Arabic-first project font: every Control inherits this, so even a widget that
+; forgets UITheme still renders Arabic with correct GSUB shaping (Cairo has it).
+theme/custom_font="res://resources/fonts/Cairo-Regular.ttf"
+
+[internationalization]
+
+locale/fallback="ar"
+rendering/root_node_layout_direction=0
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.0588235, 0.0627451, 0.0784314, 1)
+lights_and_shadows/directional_shadow/size.mobile=1024
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/default_gravity=9.81
+
+[file_customization]
+
+folder_colors={
+"res://content/": "green",
+"res://docs/": "blue",
+"res://scripts/core/": "purple",
+"res://tests/": "orange"
+}

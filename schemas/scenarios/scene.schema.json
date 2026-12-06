@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rakanws.dev/schemas/scenarios/scene-1.0.0.json",
+  "title": "RakanWS Scene Document",
+  "description": "Normative schema for RakanWS scenes. The runtime also validates semantics (asset existence, attachment points, dependency cycles) in SceneValidator; this schema is the structural contract for tooling, editors and CI.",
+  "type": "object",
+  "required": ["schema_version", "scene_id", "duration_ms", "instances", "events"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[A-Za-z0-9.]+)?$",
+      "description": "Scene format version. Runtime accepts the same MAJOR and <= its own MINOR."
+    },
+    "scene_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.\\-]*$",
+      "description": "Stable identifier of the scene."
+    },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total scene length in milliseconds."
+    },
+    "engine_min_version": {
+      "type": "string",
+      "description": "Minimum RakanWS application version required to execute this scene."
+    },
+    "assets": {
+      "type": "object",
+      "description": "Assets this scene depends on, keyed by asset id (NOT file path).",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "version": { "type": "string" },
+          "required": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/instance" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "tracks": {
+      "type": "array",
+      "description": "Optional explicit track layout for editors; events also carry a track name.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "label": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "camera": {
+      "type": "object",
+      "description": "Legacy/top-level camera block. Prefer settings.camera.",
+      "additionalProperties": true
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "transitions": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "looping": { "type": "boolean" },
+        "camera": {
+          "type": "object",
+          "properties": {
+            "mode": { "enum": ["orbit", "follow", "fixed", "free"] },
+            "target": { "type": "string" },
+            "fov": { "type": "number", "minimum": 10, "maximum": 110 }
+          },
+          "additionalProperties": true
+        },
+        "lighting": {
+          "type": "object",
+          "properties": {
+            "sun_rotation_deg": {
+              "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3
+            }
+          },
+          "additionalProperties": true
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "ambient": { "type": "number", "minimum": 0, "maximum": 4 },
+            "ground": { "type": "boolean" },
+            "fog": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        },
+        "export": {
+          "type": "object",
+          "description": "Defaults for the video exporter (see docs/VIDEO_EXPORT.md).",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "instance": {
+      "type": "object",
+      "required": ["id", "asset"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.\\-]*$" },
+        "asset": {
+          "type": "string",
+          "description": "Registered asset id, e.g. vehicle.tank.medium_01. Never a file path."
+        },
+        "name": { "type": "string" },
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation": {
+          "$ref": "#/$defs/vec3",
+          "description": "Yaw/pitch/roll in degrees."
+        },
+        "scale": {
+          "oneOf": [
+            { "type": "number" },
+            { "$ref": "#/$defs/vec3" }
+          ]
+        },
+        "properties": { "type": "object" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["id", "type", "time_ms"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.\\-]*$" },
+        "type": {
+          "type": "string",
+          "description": "Must exist in EventSchema.TYPES. See docs/SCENE_FORMAT.md for the authoritative table.",
+          "oneOf": [
+            { "const": "create_instance" },
+            { "const": "move_to" },
+            { "const": "rotate_to" },
+            { "const": "play_animation" },
+            { "const": "shoot" },
+            { "const": "spawn_effect" },
+            { "const": "play_sound" },
+            { "const": "camera_shot" },
+            { "const": "set_state" },
+            { "const": "wait" },
+            { "const": "transition" }
+          ]
+        },
+        "time_ms": { "type": "integer", "minimum": 0 },
+        "target": {
+          "type": "string",
+          "description": "Instance id (for instance-targeted events) or asset id (for camera_shot / asset-targeted events)."
+        },
+        "track": {
+          "type": "string",
+          "description": "UI grouping track: camera | motion | action | audio | effects | ui"
+        },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "params": {
+          "type": "object",
+          "description": "Type-specific parameters. Validated against EventSchema.TYPES."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# RakanWS — line endings and binary handling.
+#
+# text=auto keeps source files normalised so a review on a phone never shows a
+# whole file changed because of CRLF.
+* text=auto eol=lf
+
+# Binary assets: never diff, never convert.
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.apk binary
+*.zip binary
+*.tpz binary
+*.jar binary
+
+# The pinned engine lives in _godot/. If those large files are ever committed,
+# they MUST go through LFS or the push is rejected for exceeding 100 MB.
+_godot/*.zip filter=lfs diff=lfs merge=lfs -text
+_godot/*.tpz filter=lfs diff=lfs merge=lfs -text

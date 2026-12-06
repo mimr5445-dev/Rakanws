@@ -1,0 +1,26 @@
+# Godot editor / import cache
+.godot/
+*.translation
+export_credentials.cfg
+
+# Build outputs (root-level only: tools/build/ holds source scripts)
+/build/
+*.apk
+*.aab
+*.idsig
+
+# CI-only signing material (never commit)
+.ci/*.keystore
+.ci/*.jks
+*.keystore
+*.jks
+
+# Local env / OS noise
+.DS_Store
+Thumbs.db
+*.tmp
+.env
+
+# Python bytecode (validation tools run locally and in CI)
+__pycache__/
+*.pyc
