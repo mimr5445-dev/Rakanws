@@ -88,7 +88,7 @@ jobs:
       - name: Run test suite
         run: |
           set -o pipefail
-          godot --headless --path . --script tests/run_tests.gd 2>&1 | tee /tmp/tests.log || true
+          RAKAN_DEBUG_STAGES=1 godot --headless --path . --script tests/run_tests.gd 2>&1 | tee /tmp/tests.log || true
           # The raw log host is unreachable from the bootstrap environment, so the
           # tail of the run is republished as an annotation (readable via the API).
           tail -c 5000 /tmp/tests.log | tr '\n' '|' | tr -d '\r' > /tmp/tail.txt

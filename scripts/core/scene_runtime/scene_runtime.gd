@@ -42,6 +42,16 @@ var _env_root: Node3D
 
 var _built: bool = false
 
+## Stage tracing for hard-to-reproduce load failures.
+## Enable with: RAKAN_DEBUG_STAGES=1 godot --headless ...
+## Prints GitHub-annotation-shaped notices so CI can surface them through the API.
+var debug_stages: bool = OS.has_environment("RAKAN_DEBUG_STAGES")
+
+
+func _stage(name: String) -> void:
+	if debug_stages:
+		print("::notice title=Stage::%s" % name)
+
 
 func _ready() -> void:
 	set_process(false)
@@ -94,13 +104,17 @@ func _on_finished() -> void:
 
 ## Validates and loads a document. Returns the report; `ok` is report.is_valid().
 func load_document(doc: SceneDocument, reg: AssetRegistry) -> ValidationReport:
+	_stage("00:enter")
 	registry = reg
 	_build_skeleton()
+	_stage("01:skeleton")
 	audio_director.set_registry(reg)
 	effects_director.set_registry(reg)
 
+	_stage("02:pre-validate")
 	var validator := SceneValidator.new()
 	var report := validator.validate(doc, reg)
+	_stage("03:validated errors=%d" % report.count_errors())
 	last_report = report
 	if not report.is_valid():
 		_built = false
@@ -109,15 +123,23 @@ func load_document(doc: SceneDocument, reg: AssetRegistry) -> ValidationReport:
 		return report
 
 	document = doc
+	_stage("04:rebuild-world")
 	_rebuild_world()
+	_stage("05:world-built instances=%d" % _instances.size())
 
+	_stage("06:timeline")
 	timeline.configure(doc.duration_ms, doc.events_in_order())
 	timeline.looping = bool(doc.settings.get("looping", false))
+	_stage("07:timeline-configured")
 
+	_stage("08:apply-settings")
 	_apply_settings()
+	_stage("09:preload-audio")
 	audio_director.preload_assets(_collect_audio_assets())
+	_stage("10:emit")
 	_built = true
 	scene_loaded.emit(true, report)
+	_stage("11:loaded")
 
 	if auto_play:
 		play()
