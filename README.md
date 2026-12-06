@@ -106,8 +106,8 @@ JSON → SceneDocument → SceneValidator → SceneRuntime → {Timeline, الك
 | المشهد التجريبي (20 حدثًا) | ✅ بيانات صالحة | `demo_scenarios/vertical_slice_01.json` |
 | الاستوديو اللمسي | ✅ مكتوب | `scripts/studio/studio_screen.gd` |
 | مدققات ثابتة | ✅ 4 تعمل | `tools/validators/` |
-| **تشغيل مجموعة Godot** | ✅ **نُفّذ في CI** | 87/87 حالة ناجحة، 315 تحقّقًا (Run [47595122154](https://github.com/mimr5445-dev/Rakanws/actions/runs/47595122154)) |
-| **بناء APK** | ✅ **نُفّذ في CI** | `RakanWS-debug-apk` — 28,449,550 بايت، arm64-v8a، Artifact من نفس التشغيل |
+| **تشغيل مجموعة Godot** | ✅ **نُفّذ في CI** | 87/87 حالة ناجحة، 315 تحقّقًا (Run [47596226328](https://github.com/mimr5445-dev/Rakanws/actions/runs/47596226328)) |
+| **بناء APK** | ✅ **نُفّذ في CI** | `RakanWS-debug-apk` — 28,449,537 بايت، arm64-v8a، Artifact من نفس التشغيل |
 | **التثبيت واللمس والأداء على جهاز** | ❌ غير مثبت | يحتاج تجربة صاحب المشروع (لم يُثبَّت على أي هاتف بعد) |
 | **تصدير MP4** | ❌ غير منفّذ | خطة في `docs/VIDEO_EXPORT.md` |
 | الأصول | ⚠️ أشكال أولية + أصوات مولّدة | `ASSET_INDEX.md` |
