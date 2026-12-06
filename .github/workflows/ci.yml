@@ -171,7 +171,9 @@ jobs:
         run: |
           set -euo pipefail
           KEYSTORE="$RUNNER_TEMP/keys/debug.keystore"
+          mkdir -p "$(dirname "$KEYSTORE")"
           bash tools/build/make_debug_keystore.sh "$KEYSTORE"
+          test -s "$KEYSTORE" || { echo "::error title=Keystore::keystore was not created at $KEYSTORE"; exit 1; }
           {
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
