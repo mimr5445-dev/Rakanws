@@ -37,7 +37,7 @@ func _make_runtime() -> void:
 
 ## Prints a diagnostic line as a GitHub annotation (readable via the API) and to stdout.
 func _ann(text: String) -> void:
-	print("::error title=IntegrationDiag::%s" % text.replace("\n", " | "))
+	print("[integration-diag] %s" % text.replace("\n", " | "))
 
 
 func _dispose() -> void:
