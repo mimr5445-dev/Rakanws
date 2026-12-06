@@ -111,9 +111,11 @@ func load_document(doc: SceneDocument, reg: AssetRegistry) -> ValidationReport:
 	audio_director.set_registry(reg)
 	effects_director.set_registry(reg)
 
-	_stage("02:pre-validate")
+	_stage("02a:validator-new")
 	var validator := SceneValidator.new()
-	var report := validator.validate(doc, reg)
+	_stage("02b:validate-call")
+	var report: ValidationReport = validator.validate(doc, reg)
+	_stage("02c:report-is-null=%s" % str(report == null))
 	_stage("03:validated errors=%d" % report.count_errors())
 	last_report = report
 	if not report.is_valid():

@@ -22,7 +22,9 @@ func _make_runtime() -> void:
 	_runtime = SceneRuntime.new()
 	_handled.clear()
 	_runtime.event_handled.connect(func(id): _handled.append(id))
+	_ann("diag immediately before load_document")
 	var report := _runtime.load_document(_doc, _registry)
+	_ann("diag immediately after load_document (report null=%s)" % str(report == null))
 	if report == null:
 		_ann("load_document returned null (assets=%d)" % _registry.asset_count())
 		assert_not_null(report, "load_document must always return a report")
