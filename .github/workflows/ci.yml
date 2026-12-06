@@ -44,6 +44,8 @@ jobs:
           python-version: "3.12"
       - name: Install validator dependencies
         run: python3 -m pip install --quiet pyyaml
+      - name: Forbid Variant inference from Dictionary lookups
+        run: python3 tools/validators/check_gdscript_variant.py
       - name: Verify every CI-required file is committed
         run: python3 tools/validators/check_build_scripts.py
       - name: Validate workflow YAML

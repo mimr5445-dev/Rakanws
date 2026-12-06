@@ -69,7 +69,7 @@ func play_shot(anim: Dictionary, duration_ms_override: int = 0, target_node: Nod
 	var offset := _vec3(anim.get("offset", [0.0, 0.0, 0.0]))
 	var anchor := _target_position()
 	_shot_to = anchor + offset
-	var look := anim.get("look_at", null)
+	var look: Variant = anim.get("look_at", null)
 	if look is Array:
 		_shot_look_to = _vec3(look)
 	else:

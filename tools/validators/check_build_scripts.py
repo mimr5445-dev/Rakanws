@@ -40,6 +40,7 @@ REQUIRED = [
     "tools/validators/check_contracts.py",
     "tools/validators/check_docs_index.py",
     "tools/validators/check_workflows.py",
+    "tools/validators/check_gdscript_variant.py",
     "tests/run_tests.gd",
     "tests/framework/test_case.gd",
     "demo_scenarios/vertical_slice_01.json",
