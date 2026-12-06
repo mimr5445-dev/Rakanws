@@ -56,7 +56,7 @@ func _stage(name: String) -> void:
 		# The sequence number is required: GitHub silently de-duplicates
 		# annotations whose title AND message repeat.
 		_stage_seq += 1
-		print("::notice title=Stage%d::%s" % [_stage_seq, name])
+		print("::notice title=Stage%d::#%d %s" % [_stage_seq, _stage_seq, name])
 
 
 func _ready() -> void:
