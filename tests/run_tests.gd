@@ -76,8 +76,9 @@ func _run_file(path: String) -> void:
 		_failure_lines.append("%s — cannot load" % path)
 		return
 
-	var instance = script.new()
-	if not (instance is TestCase):
+	# Typed as TestCase (not inferred) so the members below are known at parse time.
+	var instance: TestCase = script.new() as TestCase
+	if instance == null:
 		printerr("Not a TestCase: %s" % path)
 		_failed += 1
 		_failure_lines.append("%s — not a TestCase" % path)
@@ -90,12 +91,12 @@ func _run_file(path: String) -> void:
 			methods.append(name)
 	methods.sort()
 
-	var file_failures_before := instance.failures.size()
+	var file_failures_before: int = instance.failures.size()
 	for method_name in methods:
 		_total += 1
 		instance.begin_test("%s::%s" % [path.get_file().get_basename(), method_name])
-		var before_assertions := instance.assertions
-		var before_failures := instance.failures.size()
+		var before_assertions: int = instance.assertions
+		var before_failures: int = instance.failures.size()
 		instance.before_each()
 		instance.call(method_name)
 		instance.after_each()
