@@ -1,5 +1,28 @@
 # سجل التغييرات
 
+## [0.1.0] — 2026-12-05
+
+### أُضيف
+- خط CI كامل يعمل فعليًا: فحوصات ثابتة + استيراد Godot + مجموعة الاختبارات + بناء APK.
+- 5 مدققات ثابتة، منها `check_gdscript_variant.py` و`check_build_scripts.py`.
+
+### أُصلح (كل بند ظهر من تشغيل CI حقيقي، لا من قراءة كود)
+- سكربتات `tools/build/` كانت مستبعدة من Git بسبب نمط `build/` (ERR-014).
+- `camera_shot` في المشهد التجريبي كان يضع معرّف العنصر في `target` (ERR-015).
+- استنتاج Variant في `camera_director.gd` منع ترجمة `SceneRuntime` كاملًا (ERR-016).
+- أخطاء استنتاج في `tests/run_tests.gd` (ERR-017).
+- خلط حزم الاختبار بحزم المحتوى في `Fixtures` (ERR-018).
+- `android-actions/setup-android@v3` لا يعمل على صور التشغيل الحالية (ERR-020).
+- اسم متغيّر كلمة مرور مفتاح التصحيح: `..._PASSWORD` لا `..._PASS` (ERR-021).
+- تجاوز min/target SDK يتطلب Gradle، وأُزيل (ERR-019).
+
+### تغيّر
+- `use_gradle_build=false`: يُبنى APK بالقالب الجاهز. القيود موثّقة في `docs/ANDROID_BUILD.md` §2.1.
+
+### لم يُنفّذ بعد
+- التثبيت على جهاز، اللمس، الأداء، الذاكرة.
+- تصدير MP4.
+
 **الغرض:** ماذا تغيّر في كل إصدار/دفعة.
 **الصيغة:** Keep a Changelog + SemVer. الأنواع: `Added`, `Changed`, `Fixed`, `Removed`, `Breaking`.
 

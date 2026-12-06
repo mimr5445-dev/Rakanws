@@ -49,6 +49,30 @@
 
 ---
 
+## 2.1 مسار التصدير المعتمد الآن (قالب جاهز، بلا Gradle)
+
+**القرار:** يُصدَّر APK بقالب التصدير الجاهز (`gradle_build/use_gradle_build=false`).
+
+**الدليل:** في 4.7.2 يتوقّف `# لا تشغّله: يتوقّف بلا خرج في 4.7.2 headless (ERR-019)
+# godot --headless --path . --install-android-build-template`
+عند تنزيل تبعيات Gradle بلا أي سطر خرج لأكثر من 13 دقيقة، ويتجاهل SIGTERM
+(لا يُقتل إلا بمهلة الخطوة). جُرّب فعليًا في CI مرتين قبل استبعاده — التفاصيل في
+`docs/operations/ERROR_LOG.md` (ERR-019).
+
+**ما يعمل بهذا المسار:** بناء Debug APK موقّع بمفتاح تصحيح مؤقت، arm64-v8a،
+محتوى المشروع داخل `assets/`، والتحقق عبر `aapt2 dump badging` داخل CI.
+
+**ما لا يعمل بهذا المسار (قيود معروفة):**
+- لا تُطبَّق `gradle_build/min_sdk` أو `target_sdk` — التصدير يفشل بـ
+  `"Min SDK" can only be overridden when "Use Gradle Build" is enabled`.
+  القيم الفعلية هي قيم القالب: `minSdk 24`، `targetSdk 36`، `compileSdk 36`.
+- لا صلاحيات مخصّصة، ولا إضافات Gradle، ولا Java/Kotlin مكتوب يدويًا.
+- لا AAB ولا `export_format` متعدد.
+
+**المطلوب لرفع القيود:** بيئة تنفّذ Gradle بلا تعليق (cache لتبعيات Gradle، أو صورة
+`barichello/godot-ci`، أو runner بصلاحية شبكة أوسع). عند نجاحها يُعاد
+`use_gradle_build=true` وتُعاد قيم min/target SDK.
+
 ## 3. البناء المحلي (لمن يملك بيئة سطح مكتب لاحقًا)
 
 ```bash
@@ -62,8 +86,9 @@ godot --headless --path . --import
 # 3) تشغيل الاختبارات
 godot --headless --path . --script tests/run_tests.gd
 
-# 4) قالب Android + مفتاح تصحيح
-godot --headless --path . --install-android-build-template
+# 4) مفتاح تصحيح (قالب Gradle غير مستخدم — انظر §2.1)
+# لا تشغّله: يتوقّف بلا خرج في 4.7.2 headless (ERR-019)
+# godot --headless --path . --install-android-build-template
 bash tools/build/make_debug_keystore.sh /tmp/debug.keystore
 export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/debug.keystore
 export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
