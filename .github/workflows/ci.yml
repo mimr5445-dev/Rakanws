@@ -196,7 +196,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build/android
-          timeout 900 godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-debug.apk 2>&1 | tee /tmp/export.log
+          timeout 900 godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-debug.apk 2>&1 | tee /tmp/export.log || true
+          echo "::notice title=ExportExit::godot export finished, apk present: $(test -f build/android/RakanWS-debug.apk && echo yes || echo no)"
           test -f build/android/RakanWS-debug.apk || {
             grep -E "ERROR|error|Missing|missing|not found|Invalid" /tmp/export.log | head -20 \
               | tr '\n' '|' | tr -d '\r' | cut -c1-6000 > /tmp/exp.err
