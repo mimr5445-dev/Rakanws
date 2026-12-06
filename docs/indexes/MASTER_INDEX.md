@@ -48,6 +48,7 @@
 | الملف | الوظيفة |
 |-------|---------|
 | `docs/operations/WORK_LOG.md` | ما نُفّذ فعلًا، اختباراته، بنود مفتوحة للوكيل التالي |
+| `docs/operations/HANDOFF_2026-12-05_CI_VERIFIED.md` | تقرير التسليم: APK حقيقي، 87 اختبارًا ناجحًا، وما لم يُنفَّذ |
 | `docs/operations/ERROR_LOG.md` | أخطاء حقيقية (OPEN/FIXED) + قيود معروفة (KNOWN-LIMITATION) |
 | `docs/operations/CHANGELOG.md` | ماذا تغيّر في كل إصدار |
 | `docs/operations/DECISION_LOG.md` | 15 قرارًا معماريًا + 5 قرارات معلّقة |
