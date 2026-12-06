@@ -19,6 +19,7 @@ config/quit_on_go_back=false
 [autoload]
 
 AppState="*res://scripts/app/app_state_autoload.gd"
+CrashLog="*res://scripts/app/crash_log.gd"
 
 [display]
 

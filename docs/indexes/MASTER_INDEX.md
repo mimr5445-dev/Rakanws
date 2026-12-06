@@ -48,6 +48,7 @@
 | الملف | الوظيفة |
 |-------|---------|
 | `docs/operations/WORK_LOG.md` | ما نُفّذ فعلًا، اختباراته، بنود مفتوحة للوكيل التالي |
+| `docs/PHONE_DEVELOPMENT.md` | التطوير من الهاتف: القدرات الحقيقية، محرر أندرويد، استكشاف الأخطاء |
 | `docs/operations/DEVICE_TEST_CHECKLIST.md` | قائمة تجربة الهاتف: 5 محاور، نتائج قابلة للإصلاح |
 | `docs/operations/HANDOFF_2026-12-05_CI_VERIFIED.md` | تقرير التسليم: APK حقيقي، 87 اختبارًا ناجحًا، وما لم يُنفَّذ |
 | `docs/operations/ERROR_LOG.md` | أخطاء حقيقية (OPEN/FIXED) + قيود معروفة (KNOWN-LIMITATION) |
@@ -156,6 +157,8 @@
 | `tools/validators/check_docs_index.py` | التأكد أن كل وثيقة مفهرسة |
 | `tools/validators/check_workflows.py` | تحليل YAML لكل وملف CI: يمنع فشل «workflow file issue» في 0 ثانية |
 | `tools/validators/check_build_scripts.py` | يتأكد من وجود كل ملف يحتاجه CI (يمنع أثر `.gitignore` الصامت) |
+| `tools/build/audit_inventory.py` | جرد حيّ من الشجرة نفسها: وحدات، أسطر، اختبارات، أصول |
+| `tools/build/local_check.sh` | يشغّل كل الفحوصات التي لا تحتاج Godot بأمر واحد |
 | `tools/validators/check_gdscript_variant.py` | يمنع `var x := dict.get(...)` — استنتاج Variant خطأ ترجمة في هذا المشروع |
 | `tools/build/install_godot.sh` | تثبيت Godot المثبّت |
 | `tools/build/install_templates.sh` | تثبيت قوالب التصدير |

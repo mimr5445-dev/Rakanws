@@ -128,7 +128,7 @@ func _build_top_bar() -> Control:
 	row.add_child(files_btn)
 
 	var diag_btn := UITheme.touch_button("⚙", 56)
-	diag_btn.pressed.connect(func(): get_parent().get_parent().call("show_diagnostics"))
+	diag_btn.pressed.connect(func(): AppState.diagnostics_requested.emit())
 	row.add_child(diag_btn)
 
 	var save_btn := UITheme.touch_button("حفظ", 84)

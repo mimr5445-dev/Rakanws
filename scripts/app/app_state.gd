@@ -3,6 +3,11 @@
 ## Kept deliberately tiny. Anything worth keeping across launches belongs in
 ## ProjectStore (user://projects), not here.
 extends Node
+class_name AppStateData
+
+## Requested by any screen that wants the app router to show diagnostics.
+## The screen does not reach up the node tree; it emits this and the router obeys.
+signal diagnostics_requested
 
 var registry: AssetRegistry = null
 var registry_report: ValidationReport = null

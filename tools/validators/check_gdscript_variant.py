@@ -54,14 +54,35 @@ def check_file(path: Path) -> list[str]:
     return problems
 
 
+CLASS_DECL = re.compile(r"^class_name\s+(\w+)", re.MULTILINE)
+
+
+def check_duplicate_class_names(files: list[Path]) -> list[str]:
+    """Two scripts declaring the same class_name break the global class registry.
+
+    The failure surfaces far from the cause (a type simply resolves to nothing), so
+    it is caught here rather than in Godot.
+    """
+    seen: dict[str, list[str]] = {}
+    for f in files:
+        for name in CLASS_DECL.findall(f.read_text(encoding="utf-8")):
+            seen.setdefault(name, []).append(str(f.relative_to(ROOT)))
+    out: list[str] = []
+    for name, owners in seen.items():
+        if len(owners) > 1:
+            out.append(f"class_name '{name}' declared {len(owners)} times: {', '.join(owners)}")
+    return out
+
+
 def main() -> int:
     files = sorted(ROOT.glob("scripts/**/*.gd")) + sorted(ROOT.glob("tests/**/*.gd")) \
         + sorted(ROOT.glob("tools/**/*.gd"))
     problems: list[str] = []
     for f in files:
         problems.extend(check_file(f))
+    problems.extend(check_duplicate_class_names(files))
 
-    print(f"Scanned {len(files)} GDScript files for Variant inference")
+    print(f"Scanned {len(files)} GDScript files for Variant inference and duplicate class_name")
     for p in problems:
         print(p, file=sys.stderr)
     if problems:

@@ -19,6 +19,8 @@ var _running := false
 var _elapsed := 0.0
 var _samples: Array[float] = []
 var _test_viewport: SubViewport
+var _log_status: Label
+var _heartbeat_accum := 0.0
 
 
 func _ready() -> void:
@@ -70,6 +72,17 @@ func _ready() -> void:
 	box.add_child(_perf_label)
 	var perf_note := UITheme.dim("الهدف الأولي 30 إطار/ثانية على الأجهزة المحمولة. القياس هنا هو مرجعنا، لا رقم نظري.")
 	box.add_child(perf_note)
+	box.add_child(_kv("الذاكرة (static)", "%.1f MB" % (float(OS.get_static_memory_usage()) / (1024.0 * 1024.0))))
+
+	box.add_child(_section("سجل التشغيل والانهيارات"))
+	box.add_child(_kv("الجلسة", CrashLog.session_id))
+	var log_files := CrashLog.files()
+	box.add_child(_kv("ملفات السجل", "%d ملف في %s" % [log_files.size(), OS.get_user_data_dir() + "/logs"]))
+	var export_log_btn := UITheme.touch_button("تصدير تقرير التشغيل", 260)
+	export_log_btn.pressed.connect(_on_export_log)
+	box.add_child(export_log_btn)
+	_log_status = _kv("آخر تصدير", "—")
+	box.add_child(_log_status)
 
 	box.add_child(_section("التحقق الذاتي (مشهد فعلي)"))
 	var run_btn := UITheme.touch_button("تشغيل التحقق الذاتي", 240)
@@ -102,6 +115,14 @@ func _ready() -> void:
 	_test_viewport.add_child(_runtime)
 
 	set_process(false)
+
+
+func _on_export_log() -> void:
+	var path := CrashLog.save_report()
+	CrashLog.record("user_action", "exported crash report")
+	if _log_status != null:
+		_log_status.text = "آخر تصدير:  %s" % (path if path != "" else "فشل — تحقق من مساحة التخزين")
+	_log(true, "تم تصدير تقرير التشغيل إلى: %s" % path)
 
 
 func _average(values: Array[float]) -> float:
@@ -174,6 +195,10 @@ func _process(delta: float) -> void:
 	if not _running or _runtime == null:
 		return
 	_elapsed += delta
+	_heartbeat_accum += delta
+	if _heartbeat_accum >= 2.0:
+		_heartbeat_accum = 0.0
+		CrashLog.heartbeat("self_test")
 	_samples.append(delta * 1000.0)
 	if _samples.size() > 400:
 		_samples.pop_front()
@@ -211,3 +236,6 @@ func _finish_self_test(avg_frame_ms: float) -> void:
 	_runtime.seek(0)
 	_runtime.stop()
 	_log(true, "انتهى الفحص الذاتي. إعادة التشغيل الحتمية مُختبرة آليًا في tests/integration/.")
+	CrashLog.record("self_test_done", "fired=%d/%d avg_frame_ms=%.1f reached_end=%s" % [
+		fired, _selftest_doc.events.size(), avg_frame_ms,
+		str(_runtime.playhead_ms() >= _selftest_doc.duration_ms - 50)])

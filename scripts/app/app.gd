@@ -18,6 +18,8 @@ var _boot_panel: PanelContainer
 func _ready() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	theme = UITheme.get_theme()
+	AppState.diagnostics_requested.connect(show_diagnostics)
+	CrashLog.record("event", "App._ready")
 	_build_boot_ui()
 	_boot()
 
@@ -67,6 +69,7 @@ func _boot() -> void:
 
 
 func show_studio(scene_path: String = "") -> void:
+	CrashLog.record("route", "studio scene_path='%s'" % scene_path)
 	var packed: PackedScene = load(SCENE_STUDIO)
 	var screen := packed.instantiate()
 	screen.set("registry", registry)
@@ -76,6 +79,7 @@ func show_studio(scene_path: String = "") -> void:
 
 
 func show_diagnostics() -> void:
+	CrashLog.record("route", "diagnostics")
 	var packed: PackedScene = load(SCENE_DIAGNOSTICS)
 	var screen := packed.instantiate()
 	screen.set("registry", registry)
