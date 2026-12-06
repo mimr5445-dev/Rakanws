@@ -18,6 +18,27 @@ TAG="${GODOT_VERSION}-${GODOT_CHANNEL}"
 ZIP="/tmp/${ASSET}"
 
 note() { echo "::notice::$*"; }
+
+# 1) Prefer the editor committed in the repository (pinned, offline, identical).
+LOCAL_ZIP="$(cd "$(dirname "$0")/../.." && pwd)/_godot/${ASSET}"
+if [ -f "$LOCAL_ZIP" ]; then
+  note "using the in-repo editor: _godot/${ASSET}"
+  ZIP="$LOCAL_ZIP"
+  verify_local() {
+    local sums
+    sums="$(dirname "$LOCAL_ZIP")/SHA256SUMS.txt"
+    if [ -f "$sums" ]; then
+      if grep -q "${ASSET}" "$sums"; then
+        ( cd "$(dirname "$LOCAL_ZIP")" && sha256sum -c --ignore-missing "$sums" ) \
+          || { echo "::error::in-repo ${ASSET} failed its SHA256 check"; exit 1; }
+        note "in-repo editor checksum verified"
+      fi
+    else
+      note "no _godot/SHA256SUMS.txt — skipping checksum (add one when committing assets)"
+    fi
+  }
+  verify_local
+fi
 fail() { echo "::error::$*" >&2; exit 1; }
 
 trap 'echo "::error::install_godot.sh failed at line $LINENO (exit $?)"' ERR
@@ -26,10 +47,19 @@ echo "Godot ${TAG} -> ${DEST}"
 echo "shell: $BASH_VERSION · uname: $(uname -sm) · disk: $(df -h /tmp | tail -1 | awk '{print $4}') free"
 echo "tools: curl=$(command -v curl || echo MISSING) unzip=$(command -v unzip || echo MISSING) install=$(command -v install || echo MISSING)"
 
+if [ -f "$ZIP" ] && [ "${ZIP#/tmp/}" != "$ZIP" ] && [ -f "$LOCAL_ZIP" ] && [ "$ZIP" = "$LOCAL_ZIP" ]; then
+  note "offline route: no download needed for ${ASSET}"
+  SKIP_DOWNLOAD=1
+else
+  SKIP_DOWNLOAD=0
+fi
+
 PRIMARY="https://github.com/godotengine/godot/releases/download/${TAG}/${ASSET}"
 echo "probe: $PRIMARY"
-PROBE=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 30 --connect-timeout 15 "$PRIMARY" || echo "curl-error")
-note "primary URL probe -> HTTP ${PROBE}"
+if [ "${SKIP_DOWNLOAD}" = "0" ]; then
+  PROBE=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 30 --connect-timeout 15 "$PRIMARY" || echo "curl-error")
+  note "primary URL probe -> HTTP ${PROBE}"
+fi
 
 download() {
   local url="$1" out="$2"
@@ -41,7 +71,9 @@ download() {
   return 1
 }
 
-if ! download "$PRIMARY" "$ZIP"; then
+if [ "${SKIP_DOWNLOAD}" = "1" ]; then
+  note "using the in-repo archive, download skipped"
+elif ! download "$PRIMARY" "$ZIP"; then
   note "primary download failed; trying the release-asset API endpoint"
   API="https://api.github.com/repos/godotengine/godot/releases/tags/${TAG}"
   AUTH=()

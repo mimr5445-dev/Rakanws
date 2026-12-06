@@ -157,6 +157,8 @@
 | `tools/validators/check_docs_index.py` | التأكد أن كل وثيقة مفهرسة |
 | `tools/validators/check_workflows.py` | تحليل YAML لكل وملف CI: يمنع فشل «workflow file issue» في 0 ثانية |
 | `tools/validators/check_build_scripts.py` | يتأكد من وجود كل ملف يحتاجه CI (يمنع أثر `.gitignore` الصامت) |
+| `_godot/README.md` | محرّر Godot داخل المستودع: القاعدة، الحدود، وطريقة الإضافة |
+| `tools/build/fetch_godot_into_repo.sh` | يجلب المحرر والقوالب إلى `_godot/` ويحسب البصمات |
 | `tools/build/audit_inventory.py` | جرد حيّ من الشجرة نفسها: وحدات، أسطر، اختبارات، أصول |
 | `tools/build/local_check.sh` | يشغّل كل الفحوصات التي لا تحتاج Godot بأمر واحد |
 | `tools/validators/check_gdscript_variant.py` | يمنع `var x := dict.get(...)` — استنتاج Variant خطأ ترجمة في هذا المشروع |

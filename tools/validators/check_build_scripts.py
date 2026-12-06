@@ -42,6 +42,8 @@ REQUIRED = [
     "tools/validators/check_workflows.py",
     "tools/validators/check_gdscript_variant.py",
     "tools/build/audit_inventory.py",
+    "tools/build/fetch_godot_into_repo.sh",
+    "_godot/README.md",
     "tools/build/local_check.sh",
     "scripts/app/crash_log.gd",
     "docs/PHONE_DEVELOPMENT.md",
