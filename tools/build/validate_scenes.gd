@@ -18,7 +18,8 @@ var _failed := 0
 ## GitHub Actions annotations: stderr/stdout alone is unreadable through the API
 ## when the raw log host is unreachable, so failures are emitted as ::error::.
 func _ann_error(msg: String) -> void:
-	print("::error::%s" % msg.replace("\n", " | "))
+	# Unique titles keep every annotation visible (GitHub dedupes identical ones).
+	print("::error title=PreFlight %d::%s" % [_checked, msg.replace("\n", " | ")])
 
 
 func _ann_notice(msg: String) -> void:
@@ -64,7 +65,9 @@ func _init() -> void:
 
 	print("──────────────────────────────────────────────────────")
 	print("Scenes: %d · failures: %d" % [_checked, _failed])
-	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL"))
+	var result := "PASS" if _failed == 0 else "FAIL"
+	print("RESULT: %s" % result)
+	print("::notice title=PreFlightResult::RESULT=%s scenes=%d failures=%d" % [result, _checked, _failed])
 	quit(0 if _failed == 0 else 1)
 
 

@@ -81,6 +81,7 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --script tools/build/validate_scenes.gd 2>&1 | tee /tmp/preflight.log
+          echo "::notice title=PreFlightExit::godot exited with status ${PIPESTATUS[0]}"
       - name: Assert pre-flight passed
         run: |
           grep -q "RESULT: PASS" /tmp/preflight.log
