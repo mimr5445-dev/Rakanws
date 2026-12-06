@@ -181,32 +181,28 @@ jobs:
       - name: Import project
         run: godot --headless --path . --import
 
-      # The helper copies the template and then resolves the Gradle wrapper if
-      # the template flags request it. Bound it hard: an unbounded network wait
-      # here previously burned 13 minutes and produced no information.
-      - name: Install Android build template
-        timeout-minutes: 6
+      # Deliberately NOT running --install-android-build-template here.
+      # On 4.7.2 it blocks on Gradle dependency resolution with no output and
+      # ignores SIGTERM (killed only by the step timeout), which made the APK job
+      # unbuildable. The preset therefore uses the prebuilt export template
+      # (use_gradle_build=false). Consequence, documented in docs/ANDROID_BUILD.md:
+      # a custom Gradle build is still required for custom permissions, plugins
+      # and hand-written Java/Kotlin, and is tracked as an open task.
+      - name: Note the export route
         run: |
-          set -o pipefail
-          echo "::notice title=Template::starting --install-android-build-template"
-          timeout 240 godot --headless --path . --install-android-build-template --verbose 2>&1 | tee /tmp/template.log
-          status=$?
-          echo "::notice title=TemplateExit::exit=$status"
-          if [ $status -ne 0 ]; then
-            grep -E "ERROR|WARNING|download|Download|gradle|Gradle" /tmp/template.log | head -20 \
-              | tr '\n' '|' | tr -d '\r' | cut -c1-5000 > /tmp/tmpl.err
-            echo "::error title=TemplateLog::$(cat /tmp/tmpl.err)"
-            exit 1
-          fi
-          ls -la android/ 2>/dev/null | head -20
-
+          echo "::notice title=ExportRoute::prebuilt template (use_gradle_build=false), no Gradle build step"
 
       - name: Export debug APK
         run: |
           set -o pipefail
           mkdir -p build/android
-          godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-debug.apk 2>&1 | tee /tmp/export.log
-          test -f build/android/RakanWS-debug.apk || { echo "::error::APK was not produced"; exit 1; }
+          timeout 900 godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-debug.apk 2>&1 | tee /tmp/export.log
+          test -f build/android/RakanWS-debug.apk || {
+            grep -E "ERROR|error|Missing|missing|not found|Invalid" /tmp/export.log | head -20 \
+              | tr '\n' '|' | tr -d '\r' | cut -c1-6000 > /tmp/exp.err
+            echo "::error title=ExportFailed::$(cat /tmp/exp.err)"
+            exit 1
+          }
           ls -lh build/android/
 
       - name: Verify APK is a real Android package
@@ -216,7 +212,8 @@ jobs:
           "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt2" dump badging "$APK" | head -5
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libgodot_android.so" \
             || { echo "::error::APK does not contain the Godot native library (WebView-style shell detected)"; exit 1; }
-          unzip -l "$APK" | grep -q "assets/_cl_"
+          unzip -l "$APK" | grep -qE "assets/(_cl_|data\.)" \
+            || { echo "::error title=APKContents::no exported project pack (assets/_cl_* or assets/data.*)"; exit 1; }
           echo "APK contains Godot runtime + exported project pack."
 
       - name: Tamper-evident build record
