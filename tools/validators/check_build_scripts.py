@@ -47,6 +47,7 @@ REQUIRED = [
     "tools/build/local_check.sh",
     "scripts/app/crash_log.gd",
     "docs/PHONE_DEVELOPMENT.md",
+    "docs/operations/HANDOFF_2026-12-06_ENVIRONMENT.md",
     "tests/run_tests.gd",
     "tests/framework/test_case.gd",
     "demo_scenarios/vertical_slice_01.json",
