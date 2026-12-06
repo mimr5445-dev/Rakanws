@@ -20,3 +20,7 @@ export_credentials.cfg
 Thumbs.db
 *.tmp
 .env
+
+# Python bytecode (validation tools run locally and in CI)
+__pycache__/
+*.pyc
