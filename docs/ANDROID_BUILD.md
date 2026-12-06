@@ -67,7 +67,8 @@ godot --headless --path . --install-android-build-template
 bash tools/build/make_debug_keystore.sh /tmp/debug.keystore
 export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/debug.keystore
 export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-export GODOT_ANDROID_KEYSTORE_DEBUG_PASS=android
+# الاسم مقفل في Godot 4.7.2 (export_plugin.h): PASSWORD لا PASS
+export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
 
 # 5) التصدير
 mkdir -p build/android

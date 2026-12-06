@@ -175,9 +175,11 @@ jobs:
           bash tools/build/make_debug_keystore.sh "$KEYSTORE"
           test -s "$KEYSTORE" || { echo "::error title=Keystore::keystore was not created at $KEYSTORE"; exit 1; }
           {
+            # Variable names are pinned by Godot 4.7.2 (platform/android/export/
+            # export_plugin.h): the password one is ..._DEBUG_PASSWORD, not _PASS.
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
-            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASS=android"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
           } >> "$GITHUB_ENV"
 
       - name: Import project
@@ -199,9 +201,9 @@ jobs:
           set -euo pipefail
           echo "keystore path: '${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-<unset>}'"
           echo "keystore user: '${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-<unset>}'"
-          echo "keystore pass set: $( [ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PASS:-}" ] && echo yes || echo no )"
+          echo "keystore pass set: $( [ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD:-}" ] && echo yes || echo no )"
           ls -l "${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-/nonexistent}" || true
-          echo "::notice title=KeystoreEnv::path=${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-<unset>} user=${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-<unset>} pass_set=$( [ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PASS:-}" ] && echo yes || echo no )"
+          echo "::notice title=KeystoreEnv::path=${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-<unset>} user=${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-<unset>} pass_set=$( [ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD:-}" ] && echo yes || echo no )"
 
       - name: Export debug APK
         run: |
