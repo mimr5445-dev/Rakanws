@@ -40,10 +40,21 @@ func _init() -> void:
 	if _failed > 0:
 		print("\nFAILURES:")
 		for line in _failure_lines:
-			print("  ✗ " + line)
+			print("  x " + line)
+			# Annotations are the only channel readable through the Actions API
+			# when the raw log host is unreachable (it is in the bootstrap env).
+			print("::error title=Test %d::%s" % [i_ann(), line.replace("\n", " | ")])
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL"))
 	print("──────────────────────────────────────────────\n")
 	quit(0 if _failed == 0 else 1)
+
+
+var _ann_index := 0
+
+
+func i_ann() -> int:
+	_ann_index += 1
+	return _ann_index
 
 
 func _collect(dir_path: String, out: Array[String]) -> void:
