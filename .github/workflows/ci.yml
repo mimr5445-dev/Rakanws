@@ -24,6 +24,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 env:
   GODOT_VERSION: 4.7.2
   GODOT_CHANNEL: stable
@@ -192,6 +195,17 @@ jobs:
       # (use_gradle_build=false). Consequence, documented in docs/ANDROID_BUILD.md:
       # a custom Gradle build is still required for custom permissions, plugins
       # and hand-written Java/Kotlin, and is tracked as an open task.
+      - name: Stamp a unique build number
+        id: buildno
+        run: |
+          set -euo pipefail
+          # Android refuses to install a lower versionCode, so consecutive builds
+          # must never repeat it. Offset by the run number, not the run id.
+          CODE=$(( 100 + GITHUB_RUN_NUMBER ))
+          sed -i -E "s|^version/code=[0-9]+|version/code=${CODE}|" export_presets.cfg
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "::notice title=BuildNumber::versionCode=$CODE name=0.1.0"
+
       - name: Note the export route
         run: |
           echo "::notice title=ExportRoute::prebuilt template (use_gradle_build=false), no Gradle build step"
@@ -257,6 +271,27 @@ jobs:
             build/android/BUILD_INFO.txt
           retention-days: 90
 
+      # A run artifact needs a signed-in browser session and lives on a host the
+      # operator's phone cannot turn into a plain link. A release asset does: it
+      # is a stable, directly downloadable URL that survives the run.
+      - name: Publish the APK to the rolling debug release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release delete rws-debug --yes --cleanup-tag 2>/dev/null || true
+          NOTES=$(cat <<EOF
+          APK تصحيح تلقائي · التشغيل ${{ github.run_number }} · الالتزام ${{ github.sha }}
+          versionCode ${{ steps.buildno.outputs.code }} · versionName 0.1.0 · arm64-v8a
+          يحتاج أندرويد 7.0+ · لم يُختبر على هاتف بعد
+          EOF
+          )
+          gh release create rws-debug build/android/RakanWS-debug.apk build/android/BUILD_INFO.txt \
+            --prerelease \
+            --title "RakanWS debug build (latest)" \
+            --notes "$NOTES"
+
       - name: Publish build summary
         if: always()
         run: |
@@ -265,5 +300,7 @@ jobs:
             echo "";
             [ -f build/android/BUILD_INFO.txt ] && cat build/android/BUILD_INFO.txt | sed 's/^/- /';
             echo "";
-            echo "Download: **Actions → this run → Artifacts → RakanWS-debug-apk**";
+            echo "";
+            echo "Direct link (no sign-in): **https://github.com/mimr5445-dev/Rakanws/releases/download/rws-debug/RakanWS-debug.apk**";
+            echo "Run artifacts: Actions → this run → Artifacts → RakanWS-debug-apk";
           } >> "$GITHUB_STEP_SUMMARY"
