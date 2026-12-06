@@ -194,6 +194,15 @@ jobs:
         run: |
           echo "::notice title=ExportRoute::prebuilt template (use_gradle_build=false), no Gradle build step"
 
+      - name: Check the debug signing environment
+        run: |
+          set -euo pipefail
+          echo "keystore path: '${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-<unset>}'"
+          echo "keystore user: '${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-<unset>}'"
+          echo "keystore pass set: $( [ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PASS:-}" ] && echo yes || echo no )"
+          ls -l "${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-/nonexistent}" || true
+          echo "::notice title=KeystoreEnv::path=${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-<unset>} user=${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-<unset>} pass_set=$( [ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PASS:-}" ] && echo yes || echo no )"
+
       - name: Export debug APK
         run: |
           set -o pipefail
