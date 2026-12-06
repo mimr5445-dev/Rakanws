@@ -4,10 +4,15 @@ class_name Fixtures
 extends RefCounted
 
 
-## Creates a temporary asset pack root with one asset of each relevant type.
-## Returns the root path. Caller is responsible for cleanup via cleanup().
+## Stable fixture root (one per process, rewritten idempotently).
+const FIXTURE_ROOT := "user://rakan_test_packs"
+
+
+## Creates the fixture asset pack root with one asset of each relevant type.
+## Idempotent: safe to call from every test. Clean up with cleanup() only when a
+## test needs to prove isolation (e.g. duplicate-id detection).
 static func make_pack_root() -> String:
-	var root := "user://test_packs_%d" % randi()
+	var root := FIXTURE_ROOT
 	DirAccess.make_dir_recursive_absolute(root + "/core_pack")
 	var manifest := {
 		"manifest_version": "1.0.0",
@@ -93,7 +98,17 @@ static func _write_json(path: String, data) -> void:
 	f.close()
 
 
+## Registry over the FIXTURE packs (asset ids like `vehicle.test_tank`).
+## Used by unit tests that must not depend on shipped content.
 static func make_registry() -> AssetRegistry:
+	var reg := AssetRegistry.new()
+	reg.load_packs(make_pack_root())
+	return reg
+
+
+## Registry over the SHIPPED packs in res://content/asset_packs.
+## Used by integration/scenario tests and anything that runs the demo scene.
+static func make_content_registry() -> AssetRegistry:
 	var reg := AssetRegistry.new()
 	reg.load_packs("res://content/asset_packs")
 	return reg

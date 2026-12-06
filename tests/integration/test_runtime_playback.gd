@@ -9,7 +9,7 @@ var _handled: Array[String] = []
 
 
 func _make_runtime() -> void:
-	_registry = Fixtures.make_registry()
+	_registry = Fixtures.make_content_registry()
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/vertical_slice_01.json")
 	assert_false(loaded.has("error"), "demo scenario must load: %s" % str(loaded.get("error", "")))
 	if loaded.has("error"):
@@ -25,8 +25,12 @@ func _make_runtime() -> void:
 
 func _dispose() -> void:
 	if _runtime != null and is_instance_valid(_runtime):
+		if _runtime.get_parent() != null:
+			_runtime.get_parent().remove_child(_runtime)
 		_runtime.free()
 	_runtime = null
+	_doc = null
+	_registry = null
 
 
 func after_each() -> void:
@@ -190,7 +194,7 @@ func test_seek_forward_matches_playback_state() -> void:
 
 
 func test_invalid_scene_is_refused_by_runtime() -> void:
-	_registry = Fixtures.make_registry()
+	_registry = Fixtures.make_content_registry()
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/invalid_unknown_asset.json")
 	assert_false(loaded.has("error"), "negative fixture loads as JSON")
 	var rt := SceneRuntime.new()
@@ -198,6 +202,7 @@ func test_invalid_scene_is_refused_by_runtime() -> void:
 	assert_false(report.is_valid(), "runtime must refuse an invalid scene")
 	assert_nil_instances(rt)
 	rt.free()
+	rt = null
 
 
 func assert_nil_instances(rt: SceneRuntime) -> void:

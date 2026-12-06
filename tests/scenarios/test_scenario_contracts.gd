@@ -4,7 +4,7 @@ extends TestCase
 
 
 func test_demo_scenario_is_valid_against_shipped_assets() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/vertical_slice_01.json")
 	assert_false(loaded.has("error"), "demo loads")
 	var report := SceneValidator.new().validate(loaded["data"], reg)
@@ -12,7 +12,7 @@ func test_demo_scenario_is_valid_against_shipped_assets() -> void:
 
 
 func test_negative_scenario_is_rejected() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/invalid_unknown_asset.json")
 	assert_false(loaded.has("error"), "negative fixture loads as JSON")
 	var report := SceneValidator.new().validate(loaded["data"], reg)
@@ -21,7 +21,7 @@ func test_negative_scenario_is_rejected() -> void:
 
 
 func test_scene_roundtrip_preserves_everything() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/vertical_slice_01.json")
 	var original: SceneDocument = loaded["data"]
 	var as_dict := original.to_dict()
@@ -54,7 +54,7 @@ func test_unknown_top_level_blocks_are_preserved() -> void:
 
 
 func test_every_declared_asset_exists() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	var loaded := SceneDocument.load_from_file("res://demo_scenarios/vertical_slice_01.json")
 	var doc: SceneDocument = loaded["data"]
 	for asset_id in doc.assets.keys():
@@ -62,14 +62,14 @@ func test_every_declared_asset_exists() -> void:
 
 
 func test_every_registered_asset_has_a_valid_type() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	for asset in reg.all():
 		assert_true(AssetDefinition.KNOWN_TYPES.has(asset.type), "%s has a known type" % asset.id)
 		assert_ne(asset.display_name, "", "%s has a display name" % asset.id)
 
 
 func test_sound_assets_point_at_real_files() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	for asset in reg.all():
 		if asset.type in ["sound", "music"]:
 			assert_ne(asset.media_path, "", "%s declares a media path" % asset.id)
@@ -78,7 +78,7 @@ func test_sound_assets_point_at_real_files() -> void:
 
 
 func test_camera_shots_declare_runnable_animations() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	for asset in reg.all():
 		if asset.type == "camera_shot":
 			assert_true(asset.animations.has("run"), "%s declares a 'run' animation" % asset.id)
@@ -110,6 +110,6 @@ func test_schema_version_constants_are_consistent() -> void:
 
 
 func test_pack_manifests_are_wellformed() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	assert_valid(reg.load_report(), "all shipped packs load without errors")
 	assert_true(reg.pack_ids().size() >= 3, "at least three shippable packs exist")

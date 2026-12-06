@@ -116,6 +116,6 @@ func test_reload_is_idempotent() -> void:
 
 
 func test_real_content_packs_load() -> void:
-	var reg := Fixtures.make_registry()
+	var reg := Fixtures.make_content_registry()
 	assert_valid(reg.load_report(), "shipped content packs must be valid")
 	assert_true(reg.asset_count() >= 8, "shipped packs contain the vertical-slice assets")
