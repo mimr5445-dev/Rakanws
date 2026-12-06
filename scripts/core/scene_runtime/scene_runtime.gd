@@ -48,9 +48,15 @@ var _built: bool = false
 var debug_stages: bool = OS.has_environment("RAKAN_DEBUG_STAGES")
 
 
+var _stage_seq: int = 0
+
+
 func _stage(name: String) -> void:
 	if debug_stages:
-		print("::notice title=Stage::%s" % name)
+		# The sequence number is required: GitHub silently de-duplicates
+		# annotations whose title AND message repeat.
+		_stage_seq += 1
+		print("::notice title=Stage%d::%s" % [_stage_seq, name])
 
 
 func _ready() -> void:
