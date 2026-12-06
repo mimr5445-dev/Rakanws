@@ -91,8 +91,13 @@ jobs:
           RAKAN_DEBUG_STAGES=1 godot --headless --path . --script tests/run_tests.gd 2>&1 | tee /tmp/tests.log || true
           # The raw log host is unreachable from the bootstrap environment, so the
           # tail of the run is republished as an annotation (readable via the API).
-          tail -c 5000 /tmp/tests.log | tr '\n' '|' | tr -d '\r' > /tmp/tail.txt
-          echo "::notice title=TestLogTail::$(cat /tmp/tail.txt)"
+          # Failure lines and engine error lines go in as annotations: the raw log
+          # host (blob.core.windows.net) is unreachable from the operator's env.
+          grep -E "^  x " /tmp/tests.log | tr '\n' '|' | tr -d '\r' | cut -c1-7000 > /tmp/fails.txt || true
+          echo "::error title=FailingTests::$(cat /tmp/fails.txt)"
+          grep -E "SCRIPT ERROR|USER ERROR|Parse Error|Invalid |Nonexistent|Cannot |at: " /tmp/tests.log \
+            | head -40 | tr '\n' '|' | tr -d '\r' | cut -c1-7000 > /tmp/errs.txt || true
+          echo "::error title=EngineErrors::$(cat /tmp/errs.txt)"
       - name: Assert the suite actually passed
         run: |
           grep -q "RESULT: PASS" /tmp/tests.log
