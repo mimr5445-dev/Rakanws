@@ -45,6 +45,7 @@ REQUIRED = [
     "tools/build/fetch_godot_into_repo.sh",
     "_godot/README.md",
     "tools/build/local_check.sh",
+    "tools/build/install_android_template.py",
     "scripts/app/crash_log.gd",
     "scripts/app/file_sharing.gd",
     "docs/PHONE_DEVELOPMENT.md",
