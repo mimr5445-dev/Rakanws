@@ -284,17 +284,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release delete rws-debug --yes --cleanup-tag 2>/dev/null || true
+          set +e
+          OUT=$(gh release delete rws-debug --yes --cleanup-tag 2>&1)
+          echo "::notice title=ReleaseDelete::exit=$? out=$(echo "$OUT" | tr '\n' ' ' | cut -c1-400)"
+          set -e
           NOTES=$(cat <<EOF
           APK تصحيح تلقائي · التشغيل ${{ github.run_number }} · الالتزام ${{ github.sha }}
           versionCode ${{ steps.buildno.outputs.code }} · versionName 0.1.0 · arm64-v8a
           يحتاج أندرويد 7.0+ · لم يُختبر على هاتف بعد
           EOF
           )
-          gh release create rws-debug build/android/RakanWS-debug.apk build/android/BUILD_INFO.txt \
+          OUT=$(gh release create rws-debug build/android/RakanWS-debug.apk build/android/BUILD_INFO.txt \
             --prerelease \
             --title "RakanWS debug build (latest)" \
-            --notes "$NOTES"
+            --notes "$NOTES" 2>&1)
+          STATUS=$?
+          echo "::notice title=ReleaseCreate::exit=$STATUS out=$(echo "$OUT" | tr '\n' ' ' | cut -c1-600)"
+          [ $STATUS -eq 0 ] || { echo "::error title=ReleaseFailed::$(echo "$OUT" | tr '\n' '|' | cut -c1-2000)"; exit 1; }
 
       - name: Publish build summary
         if: always()
