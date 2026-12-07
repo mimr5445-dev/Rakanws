@@ -13,7 +13,8 @@ install_android_template_from_file), and what we reproduce:
                                  templates directory (the preset default)
   2. android/build/.gdignore   <- empty, so Godot does not scan the tree
   3. android/.build_version    <- the template identifier; must equal
-                                 GODOT_VERSION_FULL_CONFIG (e.g. 4.7.2.stable.official.ed1daf0bf)
+                                 GODOT_VERSION_FULL_CONFIG (e.g. 4.7.2.stable — note:
+                                 the .official.<hash> part is NOT included)
                                  or the export refuses with a version mismatch
 
 Exit codes: 0 ok (or already installed and identical), 2 cannot find the source
@@ -52,8 +53,12 @@ def godot_identifier() -> str:
                              check=False, timeout=60).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         out = ""
-    # `godot --version` prints e.g. "4.7.2.stable.official.ed1daf0bf"
-    m = re.match(r"^(\d+\.\d+\.\d+\.\w+\.\w+\.[0-9a-f]+)", out)
+    # `godot --version` prints "4.7.2.stable.official.ed1daf0bf", but the
+    # identifier the exporter compares against is GODOT_VERSION_FULL_CONFIG,
+    # which in an official build is just "4.7.2.stable" — the build hash is not
+    # part of it. Keeping the hash makes the export fail with
+    # "Android build version mismatch".
+    m = re.match(r"^(\d+\.\d+\.\d+\.[a-z0-9_]+)", out)
     if m:
         return m.group(1)
     # Fallback: the version string is embedded in the run directory name.
