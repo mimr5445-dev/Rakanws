@@ -171,6 +171,29 @@ Godot `4.7.2-stable` · الالتزام `7bb15ba`.
 والثاني لأن `String.length()` في Godot يعدّ **بايتات** للنص العربي لا محارف.
 الدرس: لا تختبر بيئة التشغيل بدلًا من الكود، ولا تعتبر تفصيلة تنفيذ عقدًا.
 
+## 2026-12-07 — نواة إضافة Android v2 (AAR)
+
+**الهدف:** استكمال الخطوة التالية بعد نجاح بناء Gradle: إثبات بناء إضافة أصلية
+بصيغة Godot Android v2 وحقنها في APK. **النطاق لا يتضمن تنفيذ المشاركة أو الفيديو.**
+
+**ما أُضيف:** `addons/rakan_android_bridge/` يضم Java plugin minimal باسم
+`RakanAndroidBridge` مع دالة probe واحدة (`getBridgeVersion()`)، Manifest v2،
+و`EditorExportPlugin` يقدّم AAR المحلي إلى مصدر التصدير. CI يبني AAR debug/release
+من API Godot 4.7.2، يتحقق من بنية الملف والفئة داخل `classes.jar`، ثم يفحص أن
+بيانات الإضافة merged إلى Manifest في APK. ملفات AAR ومخرجات Gradle مُستبعدة من Git.
+
+| الفحص | النتيجة |
+|---|---|
+| `bash tools/build/local_check.sh` | **نجح**: جميع بوابات الفحص الثابت، بما فيها validator مصدر الإضافة |
+| بناء AAR على هذا الصندوق | **لم يُشغّل**؛ لا يوجد JDK/SDK جاهز هنا. CI هو إثبات البناء الفعلي |
+| اختبار تحميل singleton على جهاز | **لم يُجرَ**؛ يتطلب جهاز Android. لا يُدّعى أنه يعمل وقت التشغيل |
+| FileProvider / مشاركة / MediaCodec | **غير منفّذة** |
+
+**مصدر عقد الإضافة:** دليل Godot الرسمي لـ Android plugins v2؛ يستخدم المشروع
+اعتماد Godot نفسه فقط (`org.godotengine:godot:4.7.2.stable`) ولا يضيف مكتبة طرف ثالث.
+
+---
+
 ## 2026-12-07 — تشغيل مسار Gradle: المشاركة صارت قابلة للتحقيق
 
 **المشكلة:** `use_gradle_build=false` كان يعني أن `AndroidManifest.xml` غير موجود،

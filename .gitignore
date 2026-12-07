@@ -7,7 +7,13 @@ export_credentials.cfg
 /build/
 *.apk
 *.aab
+*.aar
 *.idsig
+
+# Standalone Android plugin build outputs/cache; the AAR is regenerated in CI.
+/addons/rakan_android_bridge/android/.gradle/
+/addons/rakan_android_bridge/android/bridge/build/
+/addons/rakan_android_bridge/bin/
 
 # CI-only signing material (never commit)
 .ci/*.keystore

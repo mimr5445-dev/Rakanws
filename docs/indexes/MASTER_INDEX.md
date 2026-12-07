@@ -163,6 +163,7 @@
 | `tools/build/audit_inventory.py` | جرد حيّ من الشجرة نفسها: وحدات، أسطر، اختبارات، أصول |
 | `tools/build/local_check.sh` | يشغّل كل الفحوصات التي لا تحتاج Godot بأمر واحد |
 | `tools/validators/check_gdscript_variant.py` | يمنع `var x := dict.get(...)` — استنتاج Variant خطأ ترجمة في هذا المشروع |
+| `tools/validators/check_android_plugin.py` | يفحص تسجيل إضافة Godot Android v2، وبنية AAR عند تمرير `--aar` |
 | `tools/build/install_godot.sh` | تثبيت Godot المثبّت |
 | `tools/build/install_templates.sh` | تثبيت قوالب التصدير |
 | `tools/build/make_debug_keystore.sh` | مفتاح تصحيح مؤقت |
