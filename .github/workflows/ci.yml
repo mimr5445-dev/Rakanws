@@ -188,13 +188,14 @@ jobs:
       - name: Import project
         run: godot --headless --path . --import
 
-      # Deliberately NOT running --install-android-build-template here.
-      # On 4.7.2 it blocks on Gradle dependency resolution with no output and
-      # ignores SIGTERM (killed only by the step timeout), which made the APK job
-      # unbuildable. The preset therefore uses the prebuilt export template
-      # (use_gradle_build=false). Consequence, documented in docs/ANDROID_BUILD.md:
-      # a custom Gradle build is still required for custom permissions, plugins
-      # and hand-written Java/Kotlin, and is tracked as an open task.
+      # The editor command blocks in headless mode (ERR-019), so the template is
+      # copied by our own script: same files, same identifier, no editor.
+      - name: Install the Android Gradle build template
+        run: |
+          set -o pipefail
+          python3 tools/build/install_android_template.py 2>&1 | tee /tmp/tmpl.log
+          ls -1 android/build | head -10
+          echo "::notice title=GradleTemplate::$(find android/build -type f | wc -l) files, build.gradle=$(test -f android/build/build.gradle && echo yes || echo no)"
       - name: Stamp a unique build number
         id: buildno
         run: |
@@ -208,7 +209,7 @@ jobs:
 
       - name: Note the export route
         run: |
-          echo "::notice title=ExportRoute::prebuilt template (use_gradle_build=false), no Gradle build step"
+          echo "::notice title=ExportRoute::gradle build (use_gradle_build=true), template installed by script"
 
       - name: Check the debug signing environment
         run: |
