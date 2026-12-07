@@ -123,9 +123,11 @@ JSON → SceneDocument → SceneValidator → SceneRuntime → {Timeline, الك
 **كيف يُبنى APK الآن:** ببناء Gradle كامل (`use_gradle_build=true`). الأمر
 `godot --install-android-build-template` يتوقّف في المحرر بلا واجهة (ERR-019)،
 فالقالب يُثبَّت بسكربت `tools/build/install_android_template.py` يعيد إنتاج نفس
-الخطوات خارج المحرر. ثمن ذلك: لا شيء مقيّد — `min_sdk`/`target_sdk` والصلاحيات
-و`AndroidManifest.xml` صارت قابلة للتعديل، والحجم ≈80 MB في Debug بسبب مكتبات
-Java/Kotlin الكاملة. التفاصيل في `docs/ANDROID_BUILD.md` §2.1.
+الخطوات خارج المحرر. صار `min_sdk`/`target_sdk` و`AndroidManifest.xml` قابلًا
+للتعديل، والحجم ≈80 MB في Debug بسبب مكتبات Java/Kotlin الكاملة. أُضيفت نواة
+إضافة Godot Android v2، وCI مهيأ لبنائها كـAAR ودمجها في APK؛ هي إثبات لمسار
+الإضافة فقط، ولا تنفذ بعد `FileProvider` أو مشاركة الملفات. التفاصيل في
+`docs/ANDROID_BUILD.md` §2.1–2.2.
 
 التفاصيل والبنود المفتوحة: [`docs/operations/WORK_LOG.md`](docs/operations/WORK_LOG.md) و[`ERROR_LOG.md`](docs/operations/ERROR_LOG.md).
 

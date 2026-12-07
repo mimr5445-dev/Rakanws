@@ -21,6 +21,10 @@ config/quit_on_go_back=false
 AppState="*res://scripts/app/app_state_autoload.gd"
 CrashLog="*res://scripts/app/crash_log.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/rakan_android_bridge/plugin.cfg")
+
 [display]
 
 window/size/viewport_width=1280

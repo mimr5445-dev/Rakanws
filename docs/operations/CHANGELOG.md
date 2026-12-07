@@ -31,6 +31,7 @@
 ## [Unreleased]
 
 ### Added
+- إضافة Godot Android v2 مصغّرة وبناء/فحص AAR داخل CI (تحقق في `47745430751`)؛ لا تتضمن الإضافة FileProvider أو MediaCodec.
 - **البنية التوثيقية الكاملة:** `AGENTS.md`، الدستور، 12 وثيقة نظام، 8 استراتيجيات، 6 فهارس، 5 سجلات.
 - **ADR-0001:** تثبيت Godot Engine 4.7.2-stable + GDScript + Mobile renderer.
 - **مشروع Godot:** `project.godot` (mobile، 1280×720، stretch canvas_items، autoload AppState).

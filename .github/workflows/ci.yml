@@ -49,6 +49,8 @@ jobs:
         run: python3 -m pip install --quiet pyyaml
       - name: Forbid Variant inference from Dictionary lookups
         run: python3 tools/validators/check_gdscript_variant.py
+      - name: Validate Android plugin v2 source metadata
+        run: python3 tools/validators/check_android_plugin.py
       - name: Verify every CI-required file is committed
         run: python3 tools/validators/check_build_scripts.py
       - name: Validate workflow YAML
@@ -198,6 +200,29 @@ jobs:
           # This is the exact path EditorExportPlatformAndroid::can_export checks.
           test -f android/build/build.gradle || { echo "::error title=GradleTemplate::android/build/build.gradle missing"; exit 1; }
           echo "::notice title=GradleTemplate::$(find android -type f | wc -l) files, android/build/build.gradle=yes, version=$(cat android/.build_version)"
+      - name: Build and stage the Godot Android plugin AAR
+        run: |
+          set -uo pipefail
+          set +e
+          bash android/build/gradlew --no-daemon -p addons/rakan_android_bridge/android \
+            :bridge:assembleDebug :bridge:assembleRelease 2>&1 | tee /tmp/plugin-gradle.log
+          gradle_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$gradle_status" -ne 0 ]; then
+            tail -n 70 /tmp/plugin-gradle.log | tr '\n' '|' | tr -d '\r' | cut -c1-7000 > /tmp/plugin-gradle-error.txt
+            echo "::error title=AndroidPluginGradle::$(cat /tmp/plugin-gradle-error.txt)"
+            exit "$gradle_status"
+          fi
+          mkdir -p addons/rakan_android_bridge/bin
+          cp addons/rakan_android_bridge/android/bridge/build/outputs/aar/bridge-debug.aar \
+            addons/rakan_android_bridge/bin/RakanAndroidBridge-debug.aar
+          cp addons/rakan_android_bridge/android/bridge/build/outputs/aar/bridge-release.aar \
+            addons/rakan_android_bridge/bin/RakanAndroidBridge-release.aar
+          python3 tools/validators/check_android_plugin.py \
+            --aar addons/rakan_android_bridge/bin/RakanAndroidBridge-debug.aar
+          python3 tools/validators/check_android_plugin.py \
+            --aar addons/rakan_android_bridge/bin/RakanAndroidBridge-release.aar
+          echo "::notice title=AndroidPluginAAR::debug and release AARs built and staged for Godot export"
       - name: Stamp a unique build number
         id: buildno
         run: |
@@ -237,18 +262,37 @@ jobs:
 
       - name: Verify APK is a real Android package
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'status=$?; echo "::error title=APKVerifyFailure::line=${LINENO} status=${status} command=${BASH_COMMAND}"; exit "$status"' ERR
           APK=build/android/RakanWS-debug.apk
-          "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt2" dump badging "$APK" | head -5
-          unzip -l "$APK" | grep -q "lib/arm64-v8a/libgodot_android.so" \
+          "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt2" dump badging "$APK" | sed -n '1,5p'
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libgodot_android.so" >/dev/null \
             || { echo "::error::APK does not contain the Godot native library (WebView-style shell detected)"; exit 1; }
-          unzip -l "$APK" | grep -qE "assets/(_cl_|data\.)" \
+          unzip -l "$APK" | grep -E "assets/(_cl_|data\.)" >/dev/null \
             || { echo "::error title=APKContents::no exported project pack (assets/_cl_* or assets/data.*)"; exit 1; }
+          "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt" dump xmltree "$APK" AndroidManifest.xml > /tmp/apk-manifest.txt || {
+            echo "::error title=AndroidPluginManifest::aapt could not inspect AndroidManifest.xml from the APK"
+            head -60 /tmp/apk-manifest.txt | tr '\n' '|' | cut -c1-6000 > /tmp/manifest-error.txt
+            echo "::error title=ManifestDump::$(cat /tmp/manifest-error.txt)"
+            exit 1
+          }
+          grep -Fq "org.godotengine.plugin.v2.RakanAndroidBridge" /tmp/apk-manifest.txt || {
+            echo "::error title=AndroidPluginManifest::Godot plugin v2 metadata was not merged into APK"
+            grep -n -E 'meta-data|RakanAndroidBridge|plugin.v2' /tmp/apk-manifest.txt | sed -n '1,30p' | tr '\n' '|' | cut -c1-4000 > /tmp/manifest-error.txt
+            echo "::error title=ManifestMetadata::$(cat /tmp/manifest-error.txt)"
+            exit 1
+          }
+          grep -Fq "studio.rakan.ws.bridge.RakanAndroidBridge" /tmp/apk-manifest.txt || {
+            echo "::error title=AndroidPluginManifest::plugin initializer class is missing from APK manifest"
+            grep -n -E 'meta-data|RakanAndroidBridge|plugin.v2' /tmp/apk-manifest.txt | sed -n '1,30p' | tr '\n' '|' | cut -c1-4000 > /tmp/manifest-error.txt
+            echo "::error title=ManifestInitializer::$(cat /tmp/manifest-error.txt)"
+            exit 1
+          }
           {
             echo "size=$(stat -c %s "$APK")"
             "$ANDROID_SDK_ROOT/build-tools/${ANDROID_BUILD_TOOLS}/aapt2" dump badging "$APK" \
-              | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:|^application-label:" | head -6
-            unzip -l "$APK" | grep -E "lib/.*/libgodot_android\.so|assets/" | head -6
+              | grep -E "^package:|^sdkVersion:|^targetSdkVersion:|^native-code:|^application-label:" | sed -n '1,6p'
+            unzip -l "$APK" | grep -E "lib/.*/libgodot_android\.so|assets/" | sed -n '1,6p'
           } | tr '\n' '|' | tr -d '\r' | cut -c1-6000 > /tmp/apk.txt
           echo "::notice title=APKReport::$(cat /tmp/apk.txt)"
           echo "APK contains Godot runtime + exported project pack."

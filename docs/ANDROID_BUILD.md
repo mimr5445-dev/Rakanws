@@ -108,8 +108,23 @@ python3 tools/build/install_android_template.py
 ### ما لم يُثبت بعد
 
 - **لم يُثبت التثبيت والتشغيل على جهاز حقيقي** — الوكيل لا يملك جهازًا.
-- المشاركة عبر `FileProvider` تحتاج إدخالًا في `AndroidManifest.xml`؛ الكود الحالي
-  يستخدم `Intent` مع `JavaClassWrapper`، وسقوطه إلى الحافظة موثّق في §3.1.
+- المشاركة عبر `FileProvider` لم تُنفّذ بعد؛ الكود الحالي يستخدم `Intent` مع
+  `JavaClassWrapper`، وسقوطه إلى الحافظة موثّق في §3.1.
+
+## 2.2 إضافة Android v2 — إثبات مسار AAR
+
+يحتوي `addons/rakan_android_bridge/` على إضافة Godot Android v2 مصغّرة:
+
+- `android/bridge/` يبني Java library إلى AAR باستعمال واجهة Godot 4.7.2 الرسمية.
+- `AndroidManifest.xml` يسجّل `org.godotengine.plugin.v2.RakanAndroidBridge`.
+- `export_plugin.gd` يمرّر AAR المحلي إلى تصدير Android؛ CI يبني نسختي Debug وRelease
+  قبل التصدير (نجح ذلك في التشغيل `47745430751`).
+- فاحص AAR يتحقق من وجود Manifest و`classes.jar` والفئة المهيئة، ثم يتحقق فحص APK
+  من دمج بيانات الإضافة في Manifest؛ الوظائف الثلاث نجحت في التشغيل نفسه.
+
+الـ singleton لا يقدّم حاليًا سوى `getBridgeVersion()`؛ **لا FileProvider ولا
+MediaCodec ولا مشاركة ملفات حقيقية**. هذا الإثبات يثبت سلسلة البناء/الدمج فقط، لا
+تحميل الإضافة وقت التشغيل على جهاز. المخرج AAR غير ملتزم بـGit؛ يُعاد بناؤه في CI.
 
 ## 3. البناء المحلي (لمن يملك بيئة سطح مكتب لاحقًا)
 
@@ -124,16 +139,21 @@ godot --headless --path . --import
 # 3) تشغيل الاختبارات
 godot --headless --path . --script tests/run_tests.gd
 
-# 4) مفتاح تصحيح (قالب Gradle غير مستخدم — انظر §2.1)
-# لا تشغّله: يتوقّف بلا خرج في 4.7.2 headless (ERR-019)
-# godot --headless --path . --install-android-build-template
+# 4) تثبيت قالب Gradle وبناء إضافة Android v2
+python3 tools/build/install_android_template.py
+bash android/build/gradlew --no-daemon -p addons/rakan_android_bridge/android :bridge:assembleDebug
+mkdir -p addons/rakan_android_bridge/bin
+cp addons/rakan_android_bridge/android/bridge/build/outputs/aar/bridge-debug.aar \
+  addons/rakan_android_bridge/bin/RakanAndroidBridge-debug.aar
+
+# 5) مفتاح تصحيح ثم التصدير
 bash tools/build/make_debug_keystore.sh /tmp/debug.keystore
 export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/debug.keystore
 export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
 # الاسم مقفل في Godot 4.7.2 (export_plugin.h): PASSWORD لا PASS
 export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
 
-# 5) التصدير
+# 6) التصدير
 mkdir -p build/android
 godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-debug.apk
 ```
@@ -150,17 +170,18 @@ godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-d
 Java مكتوب يدويًا.
 
 **قيد يجب معرفته:** المشاركة الحقيقية تمرّ عبر `FileProvider`، وهو يحتاج
-`AndroidManifest` مخصّصًا مع `<provider>` — وهذا يحتاج **بناء Gradle**، وهو المسار
-المعطَّل مؤقتًا (ERR-019). لذلك:
+`AndroidManifest` مخصّصًا مع `<provider>`. مسار Gradle وAAR أصبحا متاحين، لكن
+إضافة `RakanAndroidBridge` الحالية مجرد إثبات تحميل/بناء ولا تنفّذ `FileProvider`.
+لذلك لا ندّعي أن مشاركة الملفات تعمل على جهاز أندرويد:
 
 - على الأجهزة قد ينجح `ACTION_SEND`، وقد يرفضه أندرويد بسبب `file://` غير المسموح.
 - الكود يعالج ذلك: يجرّب `SEND` ثم `VIEW`، وإن فشل الاثنان يعرض السبب في السجل
   بدل أن ينهار.
 - البديل الذي يعمل دائمًا: زر «حفظ التقرير في ملف» يكتب في `user://exports/`.
 
-**ما الذي يرفع القيد؟** حل مسار Gradle، ثم إضافة `FileProvider` في
-`AndroidManifest` مع `provider_paths.xml`. مسجّل كبند في `docs/operations/ERROR_LOG.md`
-تحت ERR-019.
+**ما الذي يرفع القيد؟** تنفيذ واجهات المشاركة في AAR، وإضافة `FileProvider`
+مع `provider_paths.xml`، ثم اختبار المشاركة على جهاز حقيقي. ERR-019 مغلق؛ لم يعد
+سببًا مانعًا، بينما بقاء `FileProvider` غير منفّذ قيد منتج منفصل.
 
 ## 4. التوقيع
 
@@ -204,7 +225,7 @@ Java مكتوب يدويًا.
 
 | العرض | السبب | الحل |
 |-------|-------|------|
-| `Android build template not installed` | لم يُشغّل `--install-android-build-template` | نفّذ الأمر قبل التصدير |
+| `Android build template not installed` | القالب ليس في `android/build/` أو قيمة الـ preset ليست فارغة | شغّل `python3 tools/build/install_android_template.py` وتحقق من `android/.build_version` = `4.7.2.stable` |
 | `A valid Java SDK path is required` | JDK غير 17 أو غير مضبوط | `setup-java@v4` بـ `17` |
 | `sdkmanager: command not found` | خطوة setup-android مفقودة | أضفها قبل تثبيت الحزم |
 | `Debug keystore not configured` | env vars ناقصة | شغّل `make_debug_keystore.sh` واضبط المتغيرات الثلاثة |

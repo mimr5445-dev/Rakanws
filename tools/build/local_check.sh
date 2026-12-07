@@ -33,6 +33,7 @@ run "documentation index complete"    $PY tools/validators/check_docs_index.py
 run "no Variant inference"            $PY tools/validators/check_gdscript_variant.py
 run "CI-required files committed"     $PY tools/validators/check_build_scripts.py
 run "workflow YAML valid"             $PY tools/validators/check_workflows.py
+run "Android plugin source/metadata"   $PY tools/validators/check_android_plugin.py
 
 echo
 if [ "$fail" -eq 0 ]; then
