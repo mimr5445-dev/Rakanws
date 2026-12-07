@@ -194,8 +194,9 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/build/install_android_template.py 2>&1 | tee /tmp/tmpl.log
-          ls -1 android/build | head -10
-          echo "::notice title=GradleTemplate::$(find android/build -type f | wc -l) files, build.gradle=$(test -f android/build/build.gradle && echo yes || echo no)"
+          ls -1 android | head -12
+          test -f android/build.gradle || { echo "::error title=GradleTemplate::android/build.gradle missing"; exit 1; }
+          echo "::notice title=GradleTemplate::$(find android -type f | wc -l) files, build.gradle=yes, version=$(cat android/.build_version)"
       - name: Stamp a unique build number
         id: buildno
         run: |
