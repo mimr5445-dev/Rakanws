@@ -9,9 +9,9 @@ so we do the copy ourselves, exactly as the engine does it, without the editor.
 What the engine does (editor/export/export_template_manager.cpp,
 install_android_template_from_file), and what we reproduce:
 
-  1. android/                  <- contents of android_source.zip from the export
-                                 templates directory (the preset points here)
-  2. android/.gdignore         <- empty, so Godot does not scan the tree
+  1. android/build/            <- contents of android_source.zip from the export
+                                 templates directory (the preset default)
+  2. android/build/.gdignore   <- empty, so Godot does not scan the tree
   3. android/.build_version    <- the template identifier; must equal
                                  GODOT_VERSION_FULL_CONFIG (e.g. 4.7.2.stable.official.ed1daf0bf)
                                  or the export refuses with a version mismatch
@@ -30,9 +30,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# Godot looks for <gradle_build_directory>/build.gradle. With
-# gradle_build/gradle_build_directory = "android", that is android/build.gradle.
-BUILD_DIR = ROOT / "android"
+# ExportTemplateManager::get_android_build_directory() returns
+# `<gradle_build_directory>/build`, and an empty preset value means
+# `res://android/build`. The template must therefore land in android/build/.
+BUILD_DIR = ROOT / "android" / "build"
 BUILD_VERSION_FILE = ROOT / "android" / ".build_version"
 
 
