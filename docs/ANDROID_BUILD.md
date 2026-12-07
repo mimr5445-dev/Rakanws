@@ -117,10 +117,10 @@ python3 tools/build/install_android_template.py
 
 - `android/bridge/` يبني Java library إلى AAR باستعمال واجهة Godot 4.7.2 الرسمية.
 - `AndroidManifest.xml` يسجّل `org.godotengine.plugin.v2.RakanAndroidBridge`.
-- `export_plugin.gd` يمرّر AAR المحلي إلى تصدير Android؛ workflow CI مهيأ لبناء نسختي
-  Debug وRelease قبل التصدير.
-- عند تشغيل CI، فاحص AAR يتحقق من وجود Manifest و`classes.jar` والفئة المهيئة، ثم
-  يتحقق فحص APK من دمج بيانات الإضافة في Manifest.
+- `export_plugin.gd` يمرّر AAR المحلي إلى تصدير Android؛ CI يبني نسختي Debug وRelease
+  قبل التصدير (نجح ذلك في التشغيل `47745430751`).
+- فاحص AAR يتحقق من وجود Manifest و`classes.jar` والفئة المهيئة، ثم يتحقق فحص APK
+  من دمج بيانات الإضافة في Manifest؛ الوظائف الثلاث نجحت في التشغيل نفسه.
 
 الـ singleton لا يقدّم حاليًا سوى `getBridgeVersion()`؛ **لا FileProvider ولا
 MediaCodec ولا مشاركة ملفات حقيقية**. هذا الإثبات يثبت سلسلة البناء/الدمج فقط، لا

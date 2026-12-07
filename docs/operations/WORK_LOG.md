@@ -180,12 +180,14 @@ Godot `4.7.2-stable` · الالتزام `7bb15ba`.
 `RakanAndroidBridge` مع دالة probe واحدة (`getBridgeVersion()`)، Manifest v2،
 و`EditorExportPlugin` يقدّم AAR المحلي إلى مصدر التصدير. CI مهيأ لبناء AAR debug/release
 من API Godot 4.7.2، والتحقق من بنية الملف والفئة داخل `classes.jar`، ثم فحص دمج
-بيانات الإضافة في Manifest الـ APK. ملفات AAR ومخرجات Gradle مُستبعدة من Git.
+بيانات الإضافة في Manifest الـ APK. تحقق ذلك فعليًا في CI `47745430751`، الذي بنى
+AAR debug/release وأنتج APK حجمه 80,710,174 بايت (`versionCode=171`). ملفات AAR
+ومخرجات Gradle مُستبعدة من Git.
 
 | الفحص | النتيجة |
 |---|---|
 | `bash tools/build/local_check.sh` | **نجح**: جميع بوابات الفحص الثابت، بما فيها validator مصدر الإضافة |
-| بناء AAR على هذا الصندوق | **غير ممكن**؛ لا يوجد JDK/SDK جاهز هنا. CI `47744137139` كشف أن AndroidX غير مفعّل؛ أضيف `android.useAndroidX=true`. تشغيل `47744700944` أكد بناء AAR debug/release والتصدير ✅؛ لكن فحص Manifest خرج بالرمز 2 قبل إتمام التحقق، لذلك لا دمج حتى يمر تشغيل التالي |
+| بناء AAR على هذا الصندوق | **غير ممكن**؛ لا يوجد JDK/SDK جاهز هنا. CI `47744137139` كشف نقص AndroidX؛ أضيف `android.useAndroidX=true`. تشغيل `47744700944` أكد بناء AAR والتصدير، ثم `47745430751` أكمل كل الفحوص ✅ |
 | اختبار تحميل singleton على جهاز | **لم يُجرَ**؛ يتطلب جهاز Android. لا يُدّعى أنه يعمل وقت التشغيل |
 | FileProvider / مشاركة / MediaCodec | **غير منفّذة** |
 
