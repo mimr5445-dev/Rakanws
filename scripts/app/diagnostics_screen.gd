@@ -78,10 +78,13 @@ func _ready() -> void:
 	box.add_child(_kv("الجلسة", CrashLog.session_id))
 	var log_files := CrashLog.files()
 	box.add_child(_kv("ملفات السجل", "%d ملف في %s" % [log_files.size(), OS.get_user_data_dir() + "/logs"]))
-	var export_log_btn := UITheme.touch_button("تصدير تقرير التشغيل", 260)
+	var share_btn := UITheme.touch_button("مشاركة تقرير التشغيل", 280)
+	share_btn.pressed.connect(_on_share_log)
+	box.add_child(share_btn)
+	var export_log_btn := UITheme.touch_button("حفظ التقرير في ملف", 260)
 	export_log_btn.pressed.connect(_on_export_log)
 	box.add_child(export_log_btn)
-	_log_status = _kv("آخر تصدير", "—")
+	_log_status = _kv("آخر إجراء", "—")
 	box.add_child(_log_status)
 
 	box.add_child(_section("التحقق الذاتي (مشهد فعلي)"))
@@ -117,11 +120,29 @@ func _ready() -> void:
 	set_process(false)
 
 
+## The one that matters on a phone: write the report, then hand it to Android's
+## share sheet so it can leave the device without a PC or a cable.
+func _on_share_log() -> void:
+	var path := CrashLog.save_report()
+	if path == "":
+		if _log_status != null:
+			_log_status.text = "آخر إجراء:  فشل حفظ التقرير (تحقق من مساحة التخزين)"
+		_log(false, "تعذر حفظ تقرير التشغيل")
+		return
+	var rel := path.trim_prefix("user://")
+	var result := FileSharing.share(rel, "text/plain", "تقرير RakanWS %s" % CrashLog.session_id)
+	CrashLog.record("user_action", "share report -> method=%s ok=%s detail=%s"
+		% [result.method, str(result.ok), result.detail])
+	if _log_status != null:
+		_log_status.text = "آخر إجراء:  %s · %s" % [result.describe(), rel]
+	_log(result.ok, "%s — %s" % [result.describe(), rel])
+
+
 func _on_export_log() -> void:
 	var path := CrashLog.save_report()
 	CrashLog.record("user_action", "exported crash report")
 	if _log_status != null:
-		_log_status.text = "آخر تصدير:  %s" % (path if path != "" else "فشل — تحقق من مساحة التخزين")
+		_log_status.text = "آخر إجراء:  حفظ في %s" % (path if path != "" else "فشل — تحقق من مساحة التخزين")
 	_log(true, "تم تصدير تقرير التشغيل إلى: %s" % path)
 
 

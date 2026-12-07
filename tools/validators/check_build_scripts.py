@@ -46,6 +46,7 @@ REQUIRED = [
     "_godot/README.md",
     "tools/build/local_check.sh",
     "scripts/app/crash_log.gd",
+    "scripts/app/file_sharing.gd",
     "docs/PHONE_DEVELOPMENT.md",
     "docs/operations/HANDOFF_2026-12-06_ENVIRONMENT.md",
     "tests/run_tests.gd",
