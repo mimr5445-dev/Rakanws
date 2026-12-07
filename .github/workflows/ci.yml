@@ -202,9 +202,17 @@ jobs:
           echo "::notice title=GradleTemplate::$(find android -type f | wc -l) files, android/build/build.gradle=yes, version=$(cat android/.build_version)"
       - name: Build and stage the Godot Android plugin AAR
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          set +e
           bash android/build/gradlew --no-daemon -p addons/rakan_android_bridge/android \
-            :bridge:assembleDebug :bridge:assembleRelease
+            :bridge:assembleDebug :bridge:assembleRelease 2>&1 | tee /tmp/plugin-gradle.log
+          gradle_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$gradle_status" -ne 0 ]; then
+            tail -n 70 /tmp/plugin-gradle.log | tr '\n' '|' | tr -d '\r' | cut -c1-7000 > /tmp/plugin-gradle-error.txt
+            echo "::error title=AndroidPluginGradle::$(cat /tmp/plugin-gradle-error.txt)"
+            exit "$gradle_status"
+          fi
           mkdir -p addons/rakan_android_bridge/bin
           cp addons/rakan_android_bridge/android/bridge/build/outputs/aar/bridge-debug.aar \
             addons/rakan_android_bridge/bin/RakanAndroidBridge-debug.aar
