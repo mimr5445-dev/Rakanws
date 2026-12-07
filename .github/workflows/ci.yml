@@ -278,29 +278,34 @@ jobs:
       # A run artifact needs a signed-in browser session and lives on a host the
       # operator's phone cannot turn into a plain link. A release asset does: it
       # is a stable, directly downloadable URL that survives the run.
+      # Idempotent: update in place when the release exists.
+      # The previous delete-then-create raced on the tag and failed with no
+      # visible reason on a merge commit (ERR-023).
       - name: Publish the APK to the rolling debug release
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          set +e
-          OUT=$(gh release delete rws-debug --yes --cleanup-tag 2>&1)
-          echo "::notice title=ReleaseDelete::exit=$? out=$(echo "$OUT" | tr '\n' ' ' | cut -c1-400)"
-          set -e
           NOTES=$(cat <<EOF
           APK تصحيح تلقائي · التشغيل ${{ github.run_number }} · الالتزام ${{ github.sha }}
           versionCode ${{ steps.buildno.outputs.code }} · versionName 0.1.0 · arm64-v8a
           يحتاج أندرويد 7.0+ · لم يُختبر على هاتف بعد
           EOF
           )
-          OUT=$(gh release create rws-debug build/android/RakanWS-debug.apk build/android/BUILD_INFO.txt \
-            --prerelease \
-            --title "RakanWS debug build (latest)" \
-            --notes "$NOTES" 2>&1)
-          STATUS=$?
-          echo "::notice title=ReleaseCreate::exit=$STATUS out=$(echo "$OUT" | tr '\n' ' ' | cut -c1-600)"
-          [ $STATUS -eq 0 ] || { echo "::error title=ReleaseFailed::$(echo "$OUT" | tr '\n' '|' | cut -c1-2000)"; exit 1; }
+          FILES="build/android/RakanWS-debug.apk build/android/BUILD_INFO.txt"
+          if gh release view rws-debug >/dev/null 2>&1; then
+            echo "::notice title=ReleaseMode::update existing release"
+            gh release upload rws-debug $FILES --clobber
+            gh release edit rws-debug --prerelease --title "RakanWS debug build (latest)" --notes "$NOTES"
+          else
+            echo "::notice title=ReleaseMode::create first release"
+            gh release create rws-debug $FILES --prerelease --title "RakanWS debug build (latest)" --notes "$NOTES"
+          fi
+          gh release view rws-debug --json tagName,assets \
+            --jq '.tagName, (.assets[] | "\(.name) \(.size) bytes state=\(.state)")' \
+            | tr '\n' '|' | cut -c1-800 > /tmp/rel.txt
+          echo "::notice title=ReleaseResult::$(cat /tmp/rel.txt)"
 
       - name: Publish build summary
         if: always()
