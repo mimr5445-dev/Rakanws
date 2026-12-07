@@ -33,6 +33,7 @@
 | `app.gd` | تحميل الحزم، التوجيه، Android back | `show_studio`, `show_diagnostics` | غير مُختبر آليًا (UI) |
 | `app_state.gd` | حالة مشتركة + عينات أداء | `sample_frame`, `average_frame_ms`, `fps_estimate` | غير مُختبر |
 | `project_store.gd` | حفظ/تحميل/استيراد/تصدير/ترحيل | `list_scenes`, `save`, `load_scene`, `migrate`, `import_scenario`, `export_scenario` | `test_project_store` (9) |
+| `file_sharing.gd` | مشاركة تقرير التشغيل عبر قائمة مشاركة أندرويد (JavaClassWrapper + AndroidRuntime، بلا إضافات) | `share`, `is_android` | منطق الحماية مُختبر؛ ظهور القائمة يحتاج جهازًا |
 | `diagnostics_screen.gd` | بيئة/أصول/أداء + تحقق ذاتي | — | غير مُختبر (يُختبر يدويًا) |
 | `studio_screen.gd` | الاستوديو اللمسي | — | غير مُختبر آليًا (UI) |
 | `ui_theme.gd` | الثيم والخط وأهداف اللمس | `get_theme`, `touch_button`, `heading`, `dim` | غير مُختبر |

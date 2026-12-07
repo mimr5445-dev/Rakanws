@@ -116,6 +116,25 @@ godot --headless --path . --export-debug "Android Debug" build/android/RakanWS-d
 
 ---
 
+## 3.1 ما يحتاجه نظام المشاركة (Share) على أندرويد
+
+زر «مشاركة تقرير التشغيل» في شاشة التشخيص يستخدم `JavaClassWrapper` +
+`AndroidRuntime` (‏Godot 4.7) لفتح قائمة مشاركة أندرويد، بلا إضافة خارجية وبلا
+Java مكتوب يدويًا.
+
+**قيد يجب معرفته:** المشاركة الحقيقية تمرّ عبر `FileProvider`، وهو يحتاج
+`AndroidManifest` مخصّصًا مع `<provider>` — وهذا يحتاج **بناء Gradle**، وهو المسار
+المعطَّل مؤقتًا (ERR-019). لذلك:
+
+- على الأجهزة قد ينجح `ACTION_SEND`، وقد يرفضه أندرويد بسبب `file://` غير المسموح.
+- الكود يعالج ذلك: يجرّب `SEND` ثم `VIEW`، وإن فشل الاثنان يعرض السبب في السجل
+  بدل أن ينهار.
+- البديل الذي يعمل دائمًا: زر «حفظ التقرير في ملف» يكتب في `user://exports/`.
+
+**ما الذي يرفع القيد؟** حل مسار Gradle، ثم إضافة `FileProvider` في
+`AndroidManifest` مع `provider_paths.xml`. مسجّل كبند في `docs/operations/ERROR_LOG.md`
+تحت ERR-019.
+
 ## 4. التوقيع
 
 | النوع | المصدر | ما يُلتزم |
