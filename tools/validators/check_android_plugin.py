@@ -54,11 +54,14 @@ def main() -> int:
     project = (ROOT / "project.godot").read_text(encoding="utf-8")
     plugin_cfg = (ADDON / "plugin.cfg").read_text(encoding="utf-8")
     gradle = (ADDON / "android/bridge/build.gradle").read_text(encoding="utf-8")
+    gradle_properties = (ADDON / "android/gradle.properties").read_text(encoding="utf-8")
     required_project_entry = 'enabled=PackedStringArray("res://addons/rakan_android_bridge/plugin.cfg")'
     if required_project_entry not in project or 'script="plugin.gd"' not in plugin_cfg:
         return fail("the editor plugin is not enabled or its entry script is missing")
     if "org.godotengine:godot:4.7.2.stable" not in gradle:
         return fail("AAR must compile against the project's pinned Godot 4.7.2 API")
+    if "android.useAndroidX=true" not in gradle_properties:
+        return fail("AAR build must enable AndroidX for Godot's Android API dependency")
 
     if args.aar:
         aar = args.aar if args.aar.is_absolute() else ROOT / args.aar

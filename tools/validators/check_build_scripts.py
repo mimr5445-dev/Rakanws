@@ -47,6 +47,7 @@ REQUIRED = [
     "addons/rakan_android_bridge/export_plugin.gd",
     "addons/rakan_android_bridge/android/settings.gradle",
     "addons/rakan_android_bridge/android/build.gradle",
+    "addons/rakan_android_bridge/android/gradle.properties",
     "addons/rakan_android_bridge/android/bridge/build.gradle",
     "addons/rakan_android_bridge/android/bridge/consumer-rules.pro",
     "addons/rakan_android_bridge/android/bridge/src/main/AndroidManifest.xml",

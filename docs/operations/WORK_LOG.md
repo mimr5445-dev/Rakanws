@@ -178,14 +178,14 @@ Godot `4.7.2-stable` · الالتزام `7bb15ba`.
 
 **ما أُضيف:** `addons/rakan_android_bridge/` يضم Java plugin minimal باسم
 `RakanAndroidBridge` مع دالة probe واحدة (`getBridgeVersion()`)، Manifest v2،
-و`EditorExportPlugin` يقدّم AAR المحلي إلى مصدر التصدير. CI يبني AAR debug/release
-من API Godot 4.7.2، يتحقق من بنية الملف والفئة داخل `classes.jar`، ثم يفحص أن
-بيانات الإضافة merged إلى Manifest في APK. ملفات AAR ومخرجات Gradle مُستبعدة من Git.
+و`EditorExportPlugin` يقدّم AAR المحلي إلى مصدر التصدير. CI مهيأ لبناء AAR debug/release
+من API Godot 4.7.2، والتحقق من بنية الملف والفئة داخل `classes.jar`، ثم فحص دمج
+بيانات الإضافة في Manifest الـ APK. ملفات AAR ومخرجات Gradle مُستبعدة من Git.
 
 | الفحص | النتيجة |
 |---|---|
 | `bash tools/build/local_check.sh` | **نجح**: جميع بوابات الفحص الثابت، بما فيها validator مصدر الإضافة |
-| بناء AAR على هذا الصندوق | **غير ممكن**؛ لا يوجد JDK/SDK جاهز هنا. أول CI (`47744137139`) فشل في خطوة بناء الإضافة قبل التصدير؛ فشل الخطوة بلا رسالة تشخيصية قابلة للقراءة من هذه البيئة، لذا أُضيف نشر ذيل سجل Gradle كتعليق خطأ لإعادة المحاولة التالية |
+| بناء AAR على هذا الصندوق | **غير ممكن**؛ لا يوجد JDK/SDK جاهز هنا. CI `47744137139` فشل أولًا بلا تفاصيل؛ بعد إضافة annotation للسجل، كشف `47744416808` السبب: Godot Android AAR يعتمد AndroidX وGradle لا يفعّله افتراضيًا. أضيف `android.useAndroidX=true` في `gradle.properties`؛ التحقق النهائي ينتظر إعادة CI |
 | اختبار تحميل singleton على جهاز | **لم يُجرَ**؛ يتطلب جهاز Android. لا يُدّعى أنه يعمل وقت التشغيل |
 | FileProvider / مشاركة / MediaCodec | **غير منفّذة** |
 
