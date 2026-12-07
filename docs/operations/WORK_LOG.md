@@ -170,3 +170,31 @@ Godot `4.7.2-stable` · الالتزام `7bb15ba`.
 **خطأ تعلّمت منه مرتين:** الاختبار الأول فشل لأن `--headless` بلا حافظة نصية؛
 والثاني لأن `String.length()` في Godot يعدّ **بايتات** للنص العربي لا محارف.
 الدرس: لا تختبر بيئة التشغيل بدلًا من الكود، ولا تعتبر تفصيلة تنفيذ عقدًا.
+
+## 2026-12-07 — تشغيل مسار Gradle: المشاركة صارت قابلة للتحقيق
+
+**المشكلة:** `use_gradle_build=false` كان يعني أن `AndroidManifest.xml` غير موجود،
+فلا `FileProvider` ولا صلاحيات ولا تجاوز min/target SDK. المشاركة كانت تعمل
+بالسقوط إلى الحافظة فقط.
+
+**ثلاث محاولات، وسبب فشل كل واحدة (كلها من قراءة مصدر Godot 4.7.2، لا من التخمين):**
+
+| # | ما فعلته | النتيجة |
+|---|----------|---------|
+| 1 | تثبيت القالب في `android/` وضبط `gradle_build_directory="android"` | «Android build template not installed» — لأن `get_android_build_directory()` تلحق `build` بالقيمة نفسها ⇒ يفحص `android/build/build.gradle` |
+| 2 | إبقاء القالب في `android/build/` مع `gradle_build_directory="android"` | نفس الفشل، للمبرر نفسه |
+| 3 | `gradle_build_directory=""` (الافتراضي) + التثبيت في `android/build/` | القالب **وُجد**، لكن ظهر: «Android build version mismatch» — البصمة كانت `4.7.2.stable.official.ed1daf0bf` والمقارنة تتم مع `GODOT_VERSION_FULL_CONFIG` = `4.7.2.stable` |
+
+**الحل النهائي:** `tools/build/install_android_template.py` يثبّت في `android/build/`
+ويكتب `.build_version` = `4.7.2.stable` (بلا لاحقة البناء).
+
+| البند | النتيجة |
+|---|---|
+| التشغيل | `47733045431` — الخطوات 1–20 كلها ✅ |
+| APK | `RakanWS-debug.apk` = **80,499,382 بايت** (كان ≈28 MB بالقالب الجاهز — فرق متوقع: مكتبات Java/Kotlin تُضمَّن) |
+| الحزمة | `studio.rakan.ws` · `versionCode=163` · `targetSdk=36` · `arm64-v8a` |
+| التعليقات | `ExportRoute :: gradle build` · `GradleTemplate :: android/build/build.gradle=yes, version=4.7.2.stable` |
+
+**ملاحظة للوكيل التالي:** لا تُعِد تجربة `--install-android-build-template`؛ السبب
+الجذري (تعليق `EditorFileSystem::scan_changes()`) لا يُصلح من خارج المحرك.
+وإذا تغيّر إصدار Godot، أعِد التحقق من **بصمة** `.build_version` — هي أول ما ينكسر.

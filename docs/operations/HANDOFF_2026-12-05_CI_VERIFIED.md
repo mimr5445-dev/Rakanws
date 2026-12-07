@@ -87,7 +87,7 @@ AssetRegistry  →  SceneDocument  →  SceneValidator (بوابة)  →  SceneR
 
 ## 6. الثمن المدفوع (قرارات لها كلفة، لا مجانًا)
 
-1. **APK يُبنى بالقالب الجاهز، بلا Gradle** (`use_gradle_build=false`).
+1. **APK يُبنى ببناء Gradle كامل** (`use_gradle_build=true`) — القالب يُثبَّت بسكربت `tools/build/install_android_template.py`، لا بأمر المحرر. (تحديث 2026-12-07: كان سابقًا `false` قبل حل ERR-019/ERR-025/ERR-026.)
    ⇒ لا صلاحيات مخصّصة، ولا Java/Kotlin، ولا تجاوز min/target SDK.
    موثّق في `docs/ANDROID_BUILD.md` §2.1 كقيد مؤقت، لا كحل نهائي.
 2. **التحقق من الـ APK داخل CI، لا على هاتف.** أعرف أن الملف صالح Android ويحتوي

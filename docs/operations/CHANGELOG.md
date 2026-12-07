@@ -14,10 +14,10 @@
 - خلط حزم الاختبار بحزم المحتوى في `Fixtures` (ERR-018).
 - `android-actions/setup-android@v3` لا يعمل على صور التشغيل الحالية (ERR-020).
 - اسم متغيّر كلمة مرور مفتاح التصحيح: `..._PASSWORD` لا `..._PASS` (ERR-021).
-- تجاوز min/target SDK يتطلب Gradle، وأُزيل (ERR-019).
+- تجاوز min/target SDK يتطلب Gradle، وقد أُعيد تفعيله بعد نجاح المسار (ERR-019).
 
 ### تغيّر
-- `use_gradle_build=false`: يُبنى APK بالقالب الجاهز. القيود موثّقة في `docs/ANDROID_BUILD.md` §2.1.
+- `use_gradle_build=true`: يُبنى APK ببناء Gradle كامل. القالب يُثبَّت بسكربت لا بالمحرر. التفاصيل في `docs/ANDROID_BUILD.md` §2.1.
 
 ### لم يُنفّذ بعد
 - التثبيت على جهاز، اللمس، الأداء، الذاكرة.

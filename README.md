@@ -120,11 +120,12 @@ JSON → SceneDocument → SceneValidator → SceneRuntime → {Timeline, الك
 | **تصدير MP4** | ❌ غير منفّذ | خطة في `docs/VIDEO_EXPORT.md` |
 | الأصول | ⚠️ أشكال أولية + أصوات مولّدة | `ASSET_INDEX.md` |
 
-**كيف يُبنى APK الآن:** بقالب التصدير الجاهز (`use_gradle_build=false`). سبب ذلك
-أن `--install-android-build-template` في 4.7.2 يتوقّف عند تنزيل تبعيات Gradle بلا
-أي خرج ويتجاهل SIGTERM، فكان يعلّق المهمة. ثمن هذا القرار: لا يمكن تجاوز
-`min_sdk`/`target_sdk` ولا إضافة صلاحيات أو Java/Kotlin مخصّص حتى يُحلّ مسار
-Gradle (مسجّل في `docs/operations/ERROR_LOG.md` ERR-019).
+**كيف يُبنى APK الآن:** ببناء Gradle كامل (`use_gradle_build=true`). الأمر
+`godot --install-android-build-template` يتوقّف في المحرر بلا واجهة (ERR-019)،
+فالقالب يُثبَّت بسكربت `tools/build/install_android_template.py` يعيد إنتاج نفس
+الخطوات خارج المحرر. ثمن ذلك: لا شيء مقيّد — `min_sdk`/`target_sdk` والصلاحيات
+و`AndroidManifest.xml` صارت قابلة للتعديل، والحجم ≈80 MB في Debug بسبب مكتبات
+Java/Kotlin الكاملة. التفاصيل في `docs/ANDROID_BUILD.md` §2.1.
 
 التفاصيل والبنود المفتوحة: [`docs/operations/WORK_LOG.md`](docs/operations/WORK_LOG.md) و[`ERROR_LOG.md`](docs/operations/ERROR_LOG.md).
 

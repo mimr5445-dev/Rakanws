@@ -53,36 +53,63 @@ https://github.com/mimr5445-dev/Rakanws/releases/download/rws-debug/RakanWS-debu
 |---------|----------|-----------|
 | `static` | فحص JSON، مراجع الأصول، تطابق العقود، فهرس التوثيق | JSON مكسور، أصل مفقود، انحراف في الصيغة/de؛ بدون تحميل Godot (ثوانٍ) |
 | `godot-tests` | تحميل Godot 4.7.2، `--import`، تشغيل `tests/run_tests.gd` | خطأ سكربت، اختبار فاشل |
-| `android-apk` | قوالب، JDK 17، Android SDK، keystore مؤقت، تصدير Gradle | غياب APK، غياب `libgodot_android.so` |
+| `android-apk` | قوالب، JDK 17، Android SDK، keystore مؤقت، تثبيت قالب Gradle، تصدير | غياب APK، غياب `libgodot_android.so` |
 
 **التحقق أن التطبيق ليس «WebView مغلّف»:** يُفحص أن APK يحتوي `lib/arm64-v8a/libgodot_android.so`
 و`assets/_cl_*` (حزمة المشروع المصدّرة).
 
 ---
 
-## 2.1 مسار التصدير المعتمد الآن (قالب جاهز، بلا Gradle)
+## 2.1 مسار التصدير المعتمد الآن (بناء Gradle كامل)
 
-**القرار:** يُصدَّر APK بقالب التصدير الجاهز (`gradle_build/use_gradle_build=false`).
+**القرار:** يُصدَّر APK ببناء Gradle (`gradle_build/use_gradle_build=true`).
+هذا هو المسار الذي يجعل المشاركة (Share) ممكنة: `FileProvider` يحتاج `AndroidManifest.xml`
+حقيقيًا داخل مشروع Gradle، ولا يمكن حقنه بقالب جاهز.
 
-**الدليل:** في 4.7.2 يتوقّف `# لا تشغّله: يتوقّف بلا خرج في 4.7.2 headless (ERR-019)
-# godot --headless --path . --install-android-build-template`
-عند تنزيل تبعيات Gradle بلا أي سطر خرج لأكثر من 13 دقيقة، ويتجاهل SIGTERM
-(لا يُقتل إلا بمهلة الخطوة). جُرّب فعليًا في CI مرتين قبل استبعاده — التفاصيل في
-`docs/operations/ERROR_LOG.md` (ERR-019).
+### كيف يُثبَّت القالب دون المحرر
 
-**ما يعمل بهذا المسار:** بناء Debug APK موقّع بمفتاح تصحيح مؤقت، arm64-v8a،
-محتوى المشروع داخل `assets/`، والتحقق عبر `aapt2 dump badging` داخل CI.
+الأمر `godot --headless --install-android-build-template` **لا يُستخدم**: يتوقّف في
+`EditorFileSystem::scan_changes()` ويتجاهل SIGTERM (ERR-019).
 
-**ما لا يعمل بهذا المسار (قيود معروفة):**
-- لا تُطبَّق `gradle_build/min_sdk` أو `target_sdk` — التصدير يفشل بـ
-  `"Min SDK" can only be overridden when "Use Gradle Build" is enabled`.
-  القيم الفعلية هي قيم القالب: `minSdk 24`، `targetSdk 36`، `compileSdk 36`.
-- لا صلاحيات مخصّصة، ولا إضافات Gradle، ولا Java/Kotlin مكتوب يدويًا.
-- لا AAB ولا `export_format` متعدد.
+بدلًا منه، الخطوة `Install the Android Gradle build template` تشغّل:
 
-**المطلوب لرفع القيود:** بيئة تنفّذ Gradle بلا تعليق (cache لتبعيات Gradle، أو صورة
-`barichello/godot-ci`، أو runner بصلاحية شبكة أوسع). عند نجاحها يُعاد
-`use_gradle_build=true` وتُعاد قيم min/target SDK.
+```bash
+python3 tools/build/install_android_template.py
+```
+
+والسكربت يعيد إنتاج ما يفعله `ExportTemplateManager::install_android_template_from_file`
+حرفيًا، بلا تشغيل المحرر:
+
+1. يفكّ `android_source.zip` من مجلد قوالب التصدير إلى `android/build/`
+2. يكتب `android/build/.gdignore` (فارغ) كي لا يمسح Godot الشجرة
+3. يكتب `android/.build_version` = **بصمة القالب**
+4. ينشئ `android/local.properties` بـ`sdk.dir` حتى يعمل `gradlew` بلا بيئة سطح مكتب
+
+### ثلاث نقاط تُفشل التصدير بصمت — محفوظة هنا كي لا تتكرر
+
+| النقطة | القيمة الصحيحة | الخطأ إن خالفتها |
+|--------|----------------|------------------|
+| مكان التثبيت | `android/build/` | `get_android_build_directory()` تُعيد `<gradle_build_directory>/build`، فأي قيمة غير فارغة في الـ preset تُلحق `build` مرة ثانية ⇒ `android/build/build/` ⇒ «Android build template not installed» |
+| قيمة الـ preset | `gradle_build/gradle_build_directory=""` (الافتراضي) | أي مسار صريح يُزيح الفحص عن مكان القالب |
+| بصمة `.build_version` | `4.7.2.stable` = `GODOT_VERSION_FULL_CONFIG` | `godot --version` يطبع `4.7.2.stable.official.ed1daf0bf`؛ اللاحقة `.official.<hash>` ليست جزءًا من المقارنة ⇒ «Android build version mismatch» |
+
+### ما صار ممكنًا بهذا المسار
+
+- `minSdk`/`targetSdk` من الـ preset يُطبَّقان فعليًا (لم يعد هناك خطأ «only when Use Gradle Build is enabled»).
+- `AndroidManifest.xml` و`res/` قابلان للتعديل داخل المشروع.
+- APK أكبر (≈80 MB مقابل ≈28 MB) لأن بناء Gradle يضمّ مكتبات Java/Kotlin الكاملة؛ هذا طبيعي في Debug.
+
+### الأدلة
+
+- التشغيل `47733045431`: الخطوات 1–20 كلها نجحت.
+- `RakanWS-debug.apk` = 80,499,382 بايت، `versionCode=163`، `package=studio.rakan.ws`، `native-code: arm64-v8a`.
+- التعليقات: `ExportRoute :: gradle build`, `GradleTemplate :: android/build/build.gradle=yes, version=4.7.2.stable`.
+
+### ما لم يُثبت بعد
+
+- **لم يُثبت التثبيت والتشغيل على جهاز حقيقي** — الوكيل لا يملك جهازًا.
+- المشاركة عبر `FileProvider` تحتاج إدخالًا في `AndroidManifest.xml`؛ الكود الحالي
+  يستخدم `Intent` مع `JavaClassWrapper`، وسقوطه إلى الحافظة موثّق في §3.1.
 
 ## 3. البناء المحلي (لمن يملك بيئة سطح مكتب لاحقًا)
 
